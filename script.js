@@ -1084,31 +1084,70 @@
     return lines.join('\n');
   }
 
-  function copyPlain(text) {
-    if (navigator.clipboard && window.isSecureContext) {
-      try { navigator.clipboard.writeText(text); return true; } catch (err) { /* fall through */ }
-    }
+  function legacyCopy(text) {
     try {
       var box = document.createElement('textarea');
       box.value = text;
       box.setAttribute('readonly', '');
       box.style.position = 'fixed';
+      box.style.top = '0';
+      box.style.left = '0';
       box.style.opacity = '0';
+      var previousFocus = document.activeElement;
       document.body.appendChild(box);
       box.select();
-      var ok = document.execCommand('copy');
+      box.setSelectionRange(0, text.length);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
       document.body.removeChild(box);
+      if (previousFocus && typeof previousFocus.focus === 'function') {
+        try { previousFocus.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+      }
       return ok;
     } catch (err) {
       return false;
     }
   }
 
-  // mailto 链接过长会被系统截断，超过阈值时改为「精简正文 + 完整内容进剪贴板」
+  // 返回 Promise<boolean>：clipboard.writeText 是异步的，失败后回退到 execCommand
+  function copyPlain(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        return navigator.clipboard.writeText(text).then(
+          function () { return true; },
+          function () { return legacyCopy(text); }
+        );
+      } catch (err) { /* fall through */ }
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+
+  // mailto 链接过长会被系统截断。判断与截断统一以「编码后的 URL 长度」为准，
+  // 不能拿原始字符数当阈值——中文经 encodeURIComponent 后一字约 9 个字符。
+  var MAILTO_LIMIT = 1800;
+  var TRUNC_NOTE = '\n\n……（内容较长，完整正文已复制到剪贴板，请在这里粘贴）';
+
   function buildMailto(subject, body) {
     return 'mailto:' + MAIL_TO +
       '?subject=' + encodeURIComponent(subject) +
       '&body=' + encodeURIComponent(body);
+  }
+
+  // 返回 { url, truncated }。truncated 为 true 时，url 里的正文已收缩到阈值以内。
+  function fitMailto(subject, text) {
+    var url = buildMailto(subject, text);
+    if (url.length <= MAILTO_LIMIT) {
+      return { url: url, truncated: false };
+    }
+    var cut = Math.min(text.length, 150);
+    while (cut > 0) {
+      url = buildMailto(subject, text.slice(0, cut) + TRUNC_NOTE);
+      if (url.length <= MAILTO_LIMIT) {
+        return { url: url, truncated: true };
+      }
+      cut -= 10;
+    }
+    return { url: buildMailto(subject, TRUNC_NOTE.replace(/^\n+/, '')), truncated: true };
   }
 
   contactTabs.forEach(function (tab) {
@@ -1132,20 +1171,22 @@
       var kind = form.getAttribute('data-kind');
       var subject = mailSubject(kind, data);
       var full = mailText(kind, data);
-      var url = buildMailto(subject, full);
+      var fitted = fitMailto(subject, full);
 
-      if (url.length > 1800) {
-        var copied = copyPlain(full);
-        var brief = full.slice(0, 480) + '\n\n……（内容较长，完整正文已复制到剪贴板，请在这里粘贴）';
-        window.location.href = buildMailto(subject, brief);
-        setStatus('info', copied
-          ? '已打开你的邮件客户端。内容较长，完整正文已复制到剪贴板，粘贴到邮件正文即可。'
-          : '已打开你的邮件客户端。内容较长，如果正文不完整，请把原文补在邮件里。');
+      if (!fitted.truncated) {
+        window.location.href = fitted.url;
+        setStatus('ok', '已打开你的邮件客户端，检查内容后点发送即可。如果没有弹出邮件应用，请直接发到 ' + MAIL_TO + '。');
         return;
       }
 
-      window.location.href = url;
-      setStatus('ok', '已打开你的邮件客户端，检查内容后点发送即可。如果没有弹出邮件应用，请直接发到 ' + MAIL_TO + '。');
+      // 先同步拉起客户端（保住用户手势），再异步确认剪贴板是否真的写入成功
+      window.location.href = fitted.url;
+      setStatus('info', '已打开你的邮件客户端。内容较长，邮件正文已精简，完整正文正在复制…');
+      copyPlain(full).then(function (copied) {
+        setStatus('info', copied
+          ? '已打开你的邮件客户端。完整正文已复制到剪贴板，粘贴到邮件正文即可。'
+          : '已打开你的邮件客户端。自动复制没有成功，请把原文补进邮件，或直接发到 ' + MAIL_TO + '。');
+      });
     });
   });
 
