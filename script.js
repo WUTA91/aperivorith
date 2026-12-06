@@ -1062,7 +1062,15 @@
     formStatus.hidden = false;
   }
 
-  function mailtoFor(kind, data) {
+  var MAIL_TO = 'info@wujingcn.top';
+
+  function mailSubject(kind, data) {
+    var isReport = kind === 'report';
+    var category = data.category || data.reason || '其他';
+    return '【' + (isReport ? '举报' : '反馈') + '】' + category;
+  }
+
+  function mailText(kind, data) {
     var isReport = kind === 'report';
     var category = data.category || data.reason || '其他';
     var lines = [
@@ -1072,10 +1080,35 @@
       '联系方式：' + (data.contact || '（未填写）')
     ];
     if (isReport) { lines.push('举报对象：' + (data.target || '（未填写）')); }
-    lines.push('', '内容：', data.message || '');
-    return 'mailto:info@wujingcn.top?subject=' +
-      encodeURIComponent('【' + (isReport ? '举报' : '反馈') + '】' + category) +
-      '&body=' + encodeURIComponent(lines.join('\n'));
+    lines.push('', '内容：', data.message || '', '', '——', '来自 wujingcn.top 相遇页面');
+    return lines.join('\n');
+  }
+
+  function copyPlain(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      try { navigator.clipboard.writeText(text); return true; } catch (err) { /* fall through */ }
+    }
+    try {
+      var box = document.createElement('textarea');
+      box.value = text;
+      box.setAttribute('readonly', '');
+      box.style.position = 'fixed';
+      box.style.opacity = '0';
+      document.body.appendChild(box);
+      box.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(box);
+      return ok;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  // mailto 链接过长会被系统截断，超过阈值时改为「精简正文 + 完整内容进剪贴板」
+  function buildMailto(subject, body) {
+    return 'mailto:' + MAIL_TO +
+      '?subject=' + encodeURIComponent(subject) +
+      '&body=' + encodeURIComponent(body);
   }
 
   contactTabs.forEach(function (tab) {
@@ -1092,43 +1125,27 @@
   });
 
   contactForms.forEach(function (form) {
-    var button = form.querySelector('.submit');
-
     form.addEventListener('submit', function (event) {
       event.preventDefault();
-      if (sending) { return; }
       var data = Object.fromEntries(new FormData(form).entries());
       if (data.website) { return; }
       var kind = form.getAttribute('data-kind');
-      sending = true;
-      if (button) { button.disabled = true; }
-      setStatus('info', '正在发送…');
+      var subject = mailSubject(kind, data);
+      var full = mailText(kind, data);
+      var url = buildMailto(subject, full);
 
-      var controller = typeof AbortController === 'function' ? new AbortController() : null;
-      var timer = controller ? window.setTimeout(function () { controller.abort(); }, 12000) : 0;
+      if (url.length > 1800) {
+        var copied = copyPlain(full);
+        var brief = full.slice(0, 480) + '\n\n……（内容较长，完整正文已复制到剪贴板，请在这里粘贴）';
+        window.location.href = buildMailto(subject, brief);
+        setStatus('info', copied
+          ? '已打开你的邮件客户端。内容较长，完整正文已复制到剪贴板，粘贴到邮件正文即可。'
+          : '已打开你的邮件客户端。内容较长，如果正文不完整，请把原文补在邮件里。');
+        return;
+      }
 
-      fetch('/api/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(Object.assign({ kind: kind }, data)),
-        signal: controller ? controller.signal : undefined
-      }).then(function (response) {
-        if (!response.ok) { throw new Error('HTTP ' + response.status); }
-        return response.json();
-      }).then(function (payload) {
-        if (payload && payload.ok === false) { throw new Error(payload.error || 'rejected'); }
-        window.clearTimeout(timer);
-        sending = false;
-        if (button) { button.disabled = false; }
-        setStatus('ok', '已经收到了，我们会尽快查看。谢谢你的信号。');
-        form.reset();
-        syncAllCounts();
-      }).catch(function () {
-        window.clearTimeout(timer);
-        sending = false;
-        if (button) { button.disabled = false; }
-        setStatus('error', '发送没有成功：接收入口暂时不可用。请稍后再试，或者直接把内容发邮件给我们。', mailtoFor(kind, data));
-      });
+      window.location.href = url;
+      setStatus('ok', '已打开你的邮件客户端，检查内容后点发送即可。如果没有弹出邮件应用，请直接发到 ' + MAIL_TO + '。');
     });
   });
 
