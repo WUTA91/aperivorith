@@ -23,10 +23,15 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var isMobile = window.matchMedia('(max-width: 620px)').matches;
   var MIN = reduce ? 700 : 1500;
-  var MAX = reduce ? 2200 : 3800;
-  var MEDIA_TIMEOUT = reduce ? 2200 : 4000;
+  // 文档与首屏图片的最长等待：超过就认为页面可用，避免单张图卡死整个 Boot
+  var MAX = reduce ? 3500 : 9000;
+  // 视频缓冲的最长等待：showreel 有 13 MB，旧值 4 秒会在视频远未就绪时就放行
+  var MEDIA_TIMEOUT = reduce ? 3500 : 9000;
+  // 到点仍连首帧都没有时的宽限期：宁可多等一会儿，也别让 Boot 结束时画面是空的
+  var GRACE = reduce ? 2000 : 6000;
   var start = (window.performance && performance.now) ? performance.now() : Date.now();
   var loaded = document.readyState !== 'loading';
+  var pageComplete = document.readyState === 'complete';
   var shown = 0;
   var target = 0;
   var finished = false;
@@ -37,6 +42,7 @@
   var mediaTimedOut = false;
   var mediaTicker = 0;
   var mediaDeadline = 0;
+  var graceMode = false;
   var videoEl = null;
   var audioEl = null;
   var videoOk = true;
@@ -51,11 +57,11 @@
   }
 
   function copyFor(value) {
+    if (mediaTimedOut) { return ['网络较慢，继续进入', 'CONTINUE WITH SLOW LINK']; }
+    if (loaded && !mediaReady && value >= 34) { return ['正在缓冲影音', 'BUFFERING MEDIA']; }
     if (value < 28) { return ['正在建立连接', 'ESTABLISHING LINK']; }
     if (value < 58) { return ['正在校准画面', 'CALIBRATING FRAME']; }
     if (value < 88) { return ['正在接入信号', 'ACQUIRING SIGNAL']; }
-    if (mediaTimedOut) { return ['网络较慢，继续进入', 'CONTINUE WITH SLOW LINK']; }
-    if (!mediaReady) { return ['正在缓冲影音', 'BUFFERING MEDIA']; }
     return ['信号已锁定', 'SIGNAL LOCKED'];
   }
 
@@ -83,15 +89,15 @@
     mediaReady = true;
     mediaTimedOut = !!timedOut;
     clearMediaTimers();
-    if (!timedOut) {
+    if (!timedOut && !graceMode) {
       if (videoEl) { try { videoEl.preload = 'metadata'; } catch (error) {} }
     }
   }
 
-  function mediaEnough(el, needSeconds) {
+  function mediaEnough(el, needSeconds, allowPartial) {
     if (!el) { return true; }
     if (el.error) { return true; }
-    if (el.readyState < 3) { return false; }
+    if (el.readyState < (allowPartial ? 2 : 3)) { return false; }
     if (needSeconds <= 0) { return true; }
     try {
       var ranges = el.buffered;
@@ -104,10 +110,32 @@
     return el.readyState >= 4;
   }
 
+  // 视频真实缓冲进度（0-1）：进度条按它推进，不再用固定时长假装加载
+  function videoRatio() {
+    if (!videoEl) { return 1; }
+    if (videoEl.error) { return 1; }
+    if (mediaReady) { return 1; }
+    try {
+      var need = 3.2;
+      var have = 0;
+      var ranges = videoEl.buffered;
+      for (var i = 0; i < ranges.length; i += 1) {
+        if (ranges.start(i) <= 0.4) { have = Math.max(have, ranges.end(i)); }
+      }
+      var ratio = have / need;
+      if (videoEl.readyState >= 4) { ratio = Math.max(ratio, 0.95); }
+      return Math.max(0, Math.min(1, ratio));
+    } catch (error) {
+      return videoEl.readyState >= 3 ? 1 : 0;
+    }
+  }
+
   function checkMedia() {
-    if (!videoOk && videoEl && mediaEnough(videoEl, 3)) {
+    // 宽限期只要求「有首帧 + 1.5 秒缓冲」，正常阶段要求可播 + 3 秒缓冲
+    var need = graceMode ? 1.5 : 3;
+    if (!videoOk && videoEl && mediaEnough(videoEl, need, graceMode)) {
       videoOk = true;
-      try { videoEl.preload = 'metadata'; } catch (error) {}
+      if (!graceMode) { try { videoEl.preload = 'metadata'; } catch (error) {} }
     }
     if (videoOk) { markMediaReady(false); }
   }
@@ -139,19 +167,43 @@
       return;
     }
 
-    mediaTicker = window.setInterval(checkMedia, 300);
+    mediaTicker = window.setInterval(checkMedia, 250);
     mediaDeadline = window.setTimeout(function () {
-      markMediaReady(true);
+      // 到点仍不可播：已经能播就直接放行，否则进入宽限期
+      if (!videoEl || videoEl.error || videoEl.readyState >= 3) {
+        markMediaReady(true);
+        return;
+      }
+      graceMode = true;
+      mediaDeadline = window.setTimeout(function () {
+        markMediaReady(true);
+      }, GRACE);
     }, MEDIA_TIMEOUT);
   }
 
   function resumeHero() {
     if (!videoEl) { return; }
+    var started = false;
+    function play() {
+      if (started) { return; }
+      started = true;
+      try {
+        var playback = videoEl.play();
+        if (playback && playback.catch) { playback.catch(function () {}); }
+      } catch (error) {}
+    }
     try {
       videoEl.preload = 'auto';
-      var playback = videoEl.play();
-      if (playback && playback.catch) { playback.catch(function () {}); }
-    } catch (error) {}
+      // 数据没到位就 play 会卡成一张定格画面；等 canplay 再播，期间由 poster 顶着
+      if (videoEl.readyState >= 3) {
+        play();
+      } else {
+        videoEl.addEventListener('canplay', play, { once: true });
+        window.setTimeout(play, 2000);
+      }
+    } catch (error) {
+      play();
+    }
   }
 
   function unlockPage() {
@@ -201,15 +253,22 @@
     if (finished) { return; }
     var elapsed = tick - start;
     if (elapsed >= MAX) { loaded = true; }
+
+    // 文档、字体、视频各占一部分真实权重，进度条只推进到它们真正就绪的位置
+    // 超过 MAX 就不再等文档（个别慢图不能拖死整个 Boot）
+    var softDone = pageComplete || elapsed >= MAX;
+    var docRatio = softDone ? 1 : (loaded ? 0.72 : 0.4);
+    var fontRatio = softDone ? 1 : ((document.fonts && document.fonts.status === 'loaded') ? 1 : 0.35);
+    var resRatio = docRatio * 0.82 + fontRatio * 0.18;
+    var overall = resRatio * 0.42 + videoRatio() * 0.58;
+
     if (loaded && elapsed >= MIN && mediaReady) {
       target = 100;
-    } else if (loaded) {
-      target = 18 + Math.min(1, elapsed / MIN) * 72;
     } else {
-      target = Math.min(86, 8 + Math.min(1, elapsed / 2600) * 78);
+      target = Math.max(6, Math.min(94, overall * 100));
     }
 
-    shown += (target - shown) * (target === 100 ? 0.18 : 0.12);
+    shown += (target - shown) * (target === 100 ? 0.16 : 0.1);
     if (target === 100 && shown > 99.1) { shown = 100; }
     render(shown);
 
@@ -236,5 +295,8 @@
   prepareMedia();
   if (document.readyState !== 'loading') { loaded = true; }
   document.addEventListener('DOMContentLoaded', function () { loaded = true; }, { once: true });
+  if (!pageComplete) {
+    window.addEventListener('load', function () { pageComplete = true; }, { once: true });
+  }
   raf = window.requestAnimationFrame(frame);
 }());
