@@ -1307,17 +1307,23 @@
       avatar: 'assets/members/damon.jpg', w: 640, h: 640,
       bio: '优秀的合作伙伴。',
       detail: '在团队需要的时候提供支持，是那种可以放心把事情交给他的人。',
-      note: 'assets/members/notes/damon-note.jpg', noteCaption: 'Damon / 视觉记录', noteSmall: true, notePlain: true
+      note: 'assets/members/notes/damon-note.jpg', noteCaption: 'Damon / 视觉记录', noteSmall: true, notePlain: true, noteLight: true
     }
   ];
 
   var memberGrid = document.getElementById('memberGrid');
 
   function memberCardMarkup(member, index) {
-    var mediaClass = 'work__media' + (member.logo ? ' work__media--logo' : '');
-    return '<article class="work" data-member="' + index + '" tabindex="0" role="button" aria-label="查看 ' + escapeHtml(member.name) + ' 的档案">' +
-      '<div class="' + mediaClass + '">' +
-        '<img src="' + escapeHtml(member.avatar) + '" width="' + member.w + '" height="' + member.h + '" loading="lazy" decoding="async" alt="' + escapeHtml(member.name) + ' 的头像">' +
+    var bandClass = 'member-band' + (member.note ? (member.noteLight ? ' member-band--light' : '') : ' member-band--plain');
+    var bandImg = member.note
+      ? '<img class="member-band__img" src="' + escapeHtml(member.note) + '" alt="" loading="lazy" decoding="async">'
+      : '';
+    var avatarClass = 'member-band__avatar' + (member.logo ? ' member-band__avatar--logo' : '');
+    return '<article class="work member" data-member="' + index + '" tabindex="0" role="button" aria-label="查看 ' + escapeHtml(member.name) + ' 的档案">' +
+      '<div class="' + bandClass + '">' +
+        bandImg +
+        '<span class="' + avatarClass + '"><img src="' + escapeHtml(member.avatar) + '" width="' + member.w +
+          '" height="' + member.h + '" loading="lazy" decoding="async" alt="' + escapeHtml(member.name) + ' 的头像"></span>' +
       '</div>' +
       '<div class="work__body">' +
         '<span class="work__num">' + member.num + '</span>' +
@@ -1339,25 +1345,28 @@
     if (modal.hidden) { lastFocused = document.activeElement; }
     modal.classList.remove('is-closing');
     currentProjectIndex = -1;
-    var headMedia = 'member-head__media' + (member.logo ? ' member-head__media--logo' : '');
-    var head = '<div class="member-head">' +
-      '<div class="' + headMedia + '"><img src="' + escapeHtml(member.avatar) + '" width="' + member.w +
-        '" height="' + member.h + '" alt="' + escapeHtml(member.name) + ' 的头像"></div>' +
-      '<div class="member-head__body">' +
+    var heroClass = 'member-hero' + (member.note ? (member.noteLight ? ' member-hero--light' : '') : ' member-hero--plain');
+    var heroStyle = '';
+    var heroImg = member.note
+      ? '<img class="member-hero__img" src="' + escapeHtml(member.note) + '" alt="" decoding="async">'
+      : '';
+    var heroAvatar = 'member-hero__avatar' + (member.logo ? ' member-hero__avatar--logo' : '');
+    var head = '<div class="' + heroClass + '"' + heroStyle + '>' +
+      heroImg +
+      '<span class="' + heroAvatar + '"><img src="' + escapeHtml(member.avatar) + '" width="' + member.w +
+        '" height="' + member.h + '" alt="' + escapeHtml(member.name) + ' 的头像"></span>' +
+      '<div class="member-hero__body">' +
         '<p class="modal__kicker">' + escapeHtml(member.role) + '</p>' +
         '<h3>' + escapeHtml(member.name) + '</h3>' +
         '<p class="modal__en mono">WUJING / MEMBER ' + member.num + '</p>' +
       '</div>' +
+      (member.note && member.noteCaption
+        ? '<span class="member-hero__credit mono">FIELD NOTE · ' + escapeHtml(member.noteCaption) + '</span>'
+        : '') +
     '</div>';
     modalContent.innerHTML = head +
       '<p class="modal__desc">' + escapeHtml(member.bio) + '</p>' +
       (member.detail ? '<p class="modal__desc" style="margin-top:14px">' + escapeHtml(member.detail) + '</p>' : '') +
-      (member.note
-        ? '<figure class="member-note' + (member.noteSmall ? ' member-note--small' : '') + (member.notePlain ? ' member-note--plain' : '') + '">' +
-            '<img src="' + escapeHtml(member.note) + '" alt="' + escapeHtml(member.noteCaption || member.name) + '" decoding="async">' +
-            '<figcaption><span>FIELD NOTE</span><span>' + escapeHtml(member.noteCaption || '') + '</span></figcaption>' +
-          '</figure>'
-        : '') +
       '<dl class="modal__facts">' +
         '<div><dt>加入</dt><dd>' + escapeHtml(member.joined) + '</dd></div>' +
         '<div><dt>所在地</dt><dd>' + escapeHtml(member.based) + '</dd></div>' +

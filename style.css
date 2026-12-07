@@ -1320,7 +1320,7 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
 }
 .members__grid { padding-bottom: clamp(40px, 6vw, 80px); }
 .members__grid .work {
-  padding: 10px 10px 14px;
+  overflow: visible;
   border: 1px solid var(--line);
   border-radius: 20px;
   background: var(--paper);
@@ -1331,61 +1331,147 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
   border-color: rgba(22, 21, 15, 0.24);
   background: var(--paper-2);
 }
-.members__grid .work__media { aspect-ratio: 4 / 3; border-radius: 14px; }
-.members__grid .work__media img { object-position: center 30%; filter: saturate(0.94) contrast(1.02); }
-.members__grid .work__media--logo { background: #000; }
-.members__grid .work__media--logo img {
+.members__grid .work__body { padding: 34px 18px 18px; }
+.members__grid .work__meta { text-transform: none; letter-spacing: 0.02em; }
+
+/* 卡片顶部那一条背景，只做衬托 */
+.member-band {
+  position: relative;
+  height: clamp(96px, 8.6vw, 118px);
+  border-radius: 19px 19px 0 0;
+  background-color: #14130f;
+}
+.member-band__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+  object-position: center 34%;
+}
+.member-band::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(8, 8, 6, 0.26) 0%, rgba(8, 8, 6, 0.6) 100%);
+}
+.member-band--plain {
+  background-image:
+    radial-gradient(circle at 78% 16%, rgba(200, 69, 31, 0.22), transparent 52%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 10px);
+}
+/* 白底图：与卡面同底色，白场 multiply 融掉，只留画面本身 */
+.member-band--light { background-color: var(--paper-2); }
+.member-band--light .member-band__img {
   object-fit: contain;
   object-position: center;
-  filter: none;
+  mix-blend-mode: multiply;
 }
-.members__grid .work__body { padding: 0 6px; }
-.members__grid .work__meta { text-transform: none; letter-spacing: 0.02em; }
-.member-head {
-  display: flex;
-  align-items: center;
-  gap: clamp(18px, 3vw, 28px);
-  margin-bottom: clamp(20px, 3vw, 28px);
-}
-.member-head__media {
-  flex: 0 0 auto;
-  width: clamp(112px, 15vw, 164px);
-  aspect-ratio: 1;
+.member-band--light::after { display: none; }
+.member-band__avatar {
+  position: absolute;
+  left: 18px;
+  bottom: -26px;
+  z-index: 3;
+  width: 52px;
+  height: 52px;
   overflow: hidden;
-  border-radius: 20px;
-  background: var(--paper-2);
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: #1b1a15;
+  transition: border-color 0.3s ease;
 }
-.member-head__media img {
+.members__grid .work:hover .member-band__avatar { border-color: var(--paper-2); }
+.member-band__avatar img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center 26%;
 }
-.member-head__media--logo { background: #000; }
-.member-head__media--logo img { padding: 14px; object-fit: contain; object-position: center; }
-.member-head__body { min-width: 0; }
-.member-head__body h3 { margin: 0 0 6px; }
-.member-head__body .modal__en { margin-bottom: 0; }
-.member-note { margin: 28px 0 0; }
-.member-note img {
+.member-band__avatar--logo img { padding: 5px; object-fit: contain; object-position: center; }
+
+/* 详情弹层顶部背景带 */
+.member-hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(14px, 2vw, 20px);
+  height: clamp(180px, 22vw, 240px);
+  margin: calc(-1 * clamp(26px, 4vw, 44px)) calc(-1 * clamp(26px, 4vw, 44px)) clamp(22px, 3vw, 30px);
+  padding: 0 clamp(26px, 4vw, 44px) clamp(18px, 2.4vw, 24px);
+  overflow: hidden;
+  background-color: #14130f;
+  background-size: cover;
+  background-position: center 34%;
+  background-repeat: no-repeat;
+}
+.member-hero__img {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 34%;
+}
+.member-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 8, 6, 0.32) 0%, rgba(8, 8, 6, 0.78) 100%);
+}
+.member-hero--plain {
+  background-image:
+    radial-gradient(circle at 80% 14%, rgba(200, 69, 31, 0.24), transparent 55%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 12px);
+}
+/* 白底图：与弹层同底色，白场融掉，深色文字 */
+.member-hero--light { background: var(--paper-2); }
+.member-hero--light .member-hero__img {
+  object-fit: contain;
+  object-position: center;
+  mix-blend-mode: multiply;
+}
+.member-hero--light::after { display: none; }
+.member-hero.member-hero--light .member-hero__body { color: var(--ink); }
+.member-hero.member-hero--light .modal__kicker { color: var(--muted); }
+.member-hero.member-hero--light h3 { color: var(--ink); }
+.member-hero.member-hero--light .modal__en { color: var(--faint); }
+.member-hero.member-hero--light .member-hero__credit { color: var(--faint); }
+.member-hero.member-hero--light .member-hero__avatar { border-color: var(--line); background: #fff; }
+.member-hero__avatar,
+.member-hero__body,
+.member-hero__credit { position: relative; z-index: 1; }
+.member-hero__avatar {
+  flex: 0 0 auto;
+  width: clamp(46px, 5vw, 58px);
+  height: clamp(46px, 5vw, 58px);
+  overflow: hidden;
+  border: 1px solid rgba(244, 241, 234, 0.35);
+  border-radius: 50%;
+  background: #1b1a15;
+}
+.member-hero__avatar img {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  height: 100%;
   object-fit: cover;
-  border-radius: 16px;
-  background: var(--paper-2);
+  object-position: center 26%;
 }
-.member-note--small { max-width: 440px; }
-.member-note--small img { width: 100%; max-width: 440px; height: auto; aspect-ratio: auto; object-fit: contain; }
-.member-note--plain img { border: 1px solid var(--line); background: #fff; }
-.member-note figcaption {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: 10px;
-  color: var(--faint);
-  font-size: 10px;
+.member-hero__avatar--logo img { padding: 6px; object-fit: contain; object-position: center; }
+.member-hero__body { min-width: 0; padding-right: 96px; color: #f4f1ea; }
+.member-hero .modal__kicker { margin: 0 0 6px; color: rgba(244, 241, 234, 0.58); }
+.member-hero h3 { margin: 0 0 4px; color: #f4f1ea; font-size: clamp(24px, 2.6vw, 34px); }
+.member-hero .modal__en { margin: 0; color: rgba(244, 241, 234, 0.46); }
+.member-hero__credit {
+  position: absolute;
+  right: clamp(26px, 4vw, 44px);
+  bottom: clamp(18px, 2.4vw, 24px);
+  color: rgba(244, 241, 234, 0.42);
+  font-size: 9px;
   letter-spacing: 0.16em;
 }
 
