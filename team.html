@@ -479,95 +479,9 @@ html[data-boot="on"] .hero__logo { animation-play-state: paused !important; }
         <h2 class="sec-title" id="membersTitle" data-reveal>一起做事的人</h2>
         <span class="sec-side mono" data-reveal>05 / PEOPLE</span>
       </header>
-      <p class="members__intro" data-reveal>七位创作者，来自不同的地方，做着不同的事。相同的是，我们都想把东西做好。</p>
-
-      <div class="members__founders">
-        <article class="member-card member-card--lead" data-reveal>
-          <div class="member-card__media member-card__media--contain">
-            <img src="assets/members/wuta.jpg" alt="无他的头像" width="640" height="640" loading="lazy" decoding="async">
-          </div>
-          <div class="member-card__body">
-            <span class="member-card__idx mono">01 / FOUNDER</span>
-            <h3 class="member-card__name">无他</h3>
-            <p class="member-card__role">创始人 / 产品总监 / 视觉设计</p>
-            <p class="member-card__bio">高中生一名，国家级帆船运动员，無境团队创始人之一，坚持卓越的设计理念。</p>
-          </div>
-        </article>
-
-        <article class="member-card member-card--lead" data-reveal style="--d:90ms">
-          <div class="member-card__media">
-            <img src="assets/members/fengqi.jpg" alt="风起多意的头像" width="640" height="640" loading="lazy" decoding="async">
-          </div>
-          <div class="member-card__body">
-            <span class="member-card__idx mono">02 / FOUNDER</span>
-            <h3 class="member-card__name">风起多意</h3>
-            <p class="member-card__role">创始人 / 产品策划 / 应用总监</p>
-            <p class="member-card__bio">臭指挥 AI 的中学生，对数码、网络有兴趣和较浅的研究，「無境」命名创意灵感提供者。</p>
-          </div>
-        </article>
-      </div>
-
-      <div class="members__grid">
-        <article class="member-card" data-reveal>
-          <div class="member-card__media">
-            <img src="assets/members/liu.jpg" alt="。的头像" width="966" height="1065" loading="lazy" decoding="async">
-          </div>
-          <div class="member-card__body">
-            <span class="member-card__idx mono">03 / PARTNER</span>
-            <h3 class="member-card__name">。</h3>
-            <p class="member-card__role">合作伙伴 / 工具箱开发者</p>
-            <p class="member-card__bio">L-Mini Tools 的设计与开发，喜欢把工具做得更简单一点。</p>
-          </div>
-        </article>
-
-        <article class="member-card" data-reveal style="--d:60ms">
-          <div class="member-card__media">
-            <img src="assets/members/shaye.jpg" alt="啥也不想干的头像" width="640" height="640" loading="lazy" decoding="async">
-          </div>
-          <div class="member-card__body">
-            <span class="member-card__idx mono">04 / PARTNER</span>
-            <h3 class="member-card__name">啥也不想干</h3>
-            <p class="member-card__role">合作伙伴 / 地图与视觉</p>
-            <p class="member-card__bio">酷爱研究交通与地图的高中生，擅长 QGIS 地图制作，也熟悉 Ai、Ps 与 WPS。</p>
-          </div>
-        </article>
-
-        <article class="member-card" data-reveal style="--d:120ms">
-          <div class="member-card__media">
-            <img src="assets/members/yarent80.jpg" alt="Yarent80 的头像" width="320" height="320" loading="lazy" decoding="async">
-          </div>
-          <div class="member-card__body">
-            <span class="member-card__idx mono">05 / MEDIA</span>
-            <h3 class="member-card__name">Yarent80</h3>
-            <p class="member-card__role">视频宣发 / B 站</p>
-            <p class="member-card__bio">负责在 B 站发布视频，把团队的作品带到更多人面前。</p>
-          </div>
-        </article>
-
-        <article class="member-card" data-reveal style="--d:180ms">
-          <div class="member-card__media">
-            <img src="assets/members/qingshan.jpg" alt="青山依旧的头像" width="640" height="640" loading="lazy" decoding="async">
-          </div>
-          <div class="member-card__body">
-            <span class="member-card__idx mono">06 / MEDIA</span>
-            <h3 class="member-card__name">青山依旧</h3>
-            <p class="member-card__role">合作伙伴 / 视频宣发</p>
-            <p class="member-card__bio">负责团队在抖音的内容发布与账号维护。</p>
-          </div>
-        </article>
-
-        <article class="member-card" data-reveal style="--d:240ms">
-          <div class="member-card__media">
-            <img src="assets/members/damon.jpg" alt="Damon 的头像" width="640" height="640" loading="lazy" decoding="async">
-          </div>
-          <div class="member-card__body">
-            <span class="member-card__idx mono">07 / PARTNER</span>
-            <h3 class="member-card__name">Damon</h3>
-            <p class="member-card__role">合作伙伴</p>
-            <p class="member-card__bio">在团队需要的时候提供支持，是那种可以放心把事情交给他的人。</p>
-          </div>
-        </article>
-      </div>
+      <p class="members__intro" data-reveal>七位创作者，来自不同的地方，做着不同的事。相同的是，我们都想把东西做好。点开卡片，能看到每个人的完整档案。</p>
+      <div class="grid members__grid" id="memberGrid"></div>
+      <noscript><p class="members__intro">成员档案需要脚本渲染，请开启 JavaScript 后刷新页面。</p></noscript>
     </section>
 
     <section class="timeline wrap" aria-labelledby="timelineTitle">
@@ -675,9 +589,16 @@ html[data-boot="on"] .hero__logo { animation-play-state: paused !important; }
     </div>
   </footer>
 
+  <div class="modal" id="modal" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__panel" role="dialog" aria-modal="true" aria-label="成员档案" tabindex="-1">
+      <button class="modal__close" type="button" data-close aria-label="关闭详情">×</button>
+      <div class="modal__content" id="modalContent"></div>
+    </div>
+  </div>
+
   <script src="script.js"></script>
   <script src="sound.js"></script>
 </body>
 </html>
-
 

@@ -1310,7 +1310,7 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
 
 /* ---------- members ---------- */
 
-.members { padding-bottom: clamp(60px, 9vw, 120px); }
+.members { padding-bottom: clamp(40px, 6vw, 80px); }
 .members__intro {
   margin: 0 0 clamp(26px, 3.6vw, 40px);
   max-width: 44em;
@@ -1318,81 +1318,73 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
   font-size: 15px;
   line-height: 1.95;
 }
-.members__founders {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-  margin-bottom: 18px;
-}
-.members__grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-}
-.member-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
+.members__grid { padding-bottom: clamp(40px, 6vw, 80px); }
+.members__grid .work {
+  padding: 10px 10px 14px;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 20px;
   background: var(--paper);
-  transition: transform 0.55s var(--ease), border-color 0.35s ease, background-color 0.55s var(--ease);
+  transition: transform 0.5s var(--ease), border-color 0.3s ease, background-color 0.5s var(--ease);
 }
-.member-card:hover {
+.members__grid .work:hover {
   transform: translateY(-3px);
-  border-color: rgba(22, 21, 15, 0.26);
+  border-color: rgba(22, 21, 15, 0.24);
   background: var(--paper-2);
 }
-.member-card--lead { flex-direction: row; }
-.member-card__media {
-  position: relative;
-  overflow: hidden;
+.members__grid .work__media { aspect-ratio: 4 / 3; border-radius: 14px; }
+.members__grid .work__media img { object-position: center 30%; filter: saturate(0.94) contrast(1.02); }
+.members__grid .work__media--logo { background: #000; }
+.members__grid .work__media--logo img {
+  object-fit: contain;
+  object-position: center;
+  filter: none;
+}
+.members__grid .work__body { padding: 0 6px; }
+.members__grid .work__meta { text-transform: none; letter-spacing: 0.02em; }
+.member-head {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 3vw, 28px);
+  margin-bottom: clamp(20px, 3vw, 28px);
+}
+.member-head__media {
   flex: 0 0 auto;
+  width: clamp(112px, 15vw, 164px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 20px;
   background: var(--paper-2);
 }
-.member-card--lead .member-card__media { flex: 0 0 42%; min-height: 240px; }
-.members__grid .member-card__media { aspect-ratio: 4 / 3; }
-.member-card__media img {
-  position: absolute;
-  inset: 0;
+.member-head__media img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: saturate(0.92) contrast(1.03);
-  transition: transform 0.8s var(--ease);
+  object-position: center 26%;
 }
-
-.member-card__media--contain {
+.member-head__media--logo { background: #000; }
+.member-head__media--logo img { padding: 14px; object-fit: contain; object-position: center; }
+.member-head__body { min-width: 0; }
+.member-head__body h3 { margin: 0 0 6px; }
+.member-head__body .modal__en { margin-bottom: 0; }
+.member-note { margin: 28px 0 0; }
+.member-note img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 16px;
   background: var(--paper-2);
 }
-
-.member-card__media--contain img {
-  object-fit: contain;
-  padding: 22px;
-  filter: none;
-}
-.member-card:hover .member-card__media img { transform: scale(1.04); }
-.member-card__body { padding: clamp(18px, 2.2vw, 26px); }
-.member-card__idx { color: var(--faint); }
-.member-card__name {
-  margin: 8px 0 6px;
-  font-size: clamp(20px, 2vw, 26px);
-  font-weight: 500;
-  letter-spacing: -0.015em;
-}
-.member-card__role { margin: 0 0 10px; color: var(--ink-2); font-size: 13px; letter-spacing: 0.01em; }
-.member-card__bio { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.9; }
-
-@media (max-width: 980px) {
-  .members__founders { grid-template-columns: 1fr; }
-  .members__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 620px) {
-  .member-card--lead { flex-direction: column; }
-  .member-card--lead .member-card__media { flex: none; aspect-ratio: 4 / 3; min-height: 0; }
-  .members__grid { grid-template-columns: 1fr; }
+.member-note--small img { width: 100%; max-width: 440px; height: auto; aspect-ratio: auto; object-fit: contain; }
+.member-note figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 10px;
+  color: var(--faint);
+  font-size: 10px;
+  letter-spacing: 0.16em;
 }
 
 .facts {
