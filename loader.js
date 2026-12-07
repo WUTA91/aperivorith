@@ -24,7 +24,8 @@
   var isMobile = window.matchMedia('(max-width: 620px)').matches;
   var MIN = reduce ? 700 : 1500;
   // 文档与首屏图片的最长等待：超过就认为页面可用，避免单张图卡死整个 Boot
-  var MAX = reduce ? 3500 : 9000;
+  // 手机端首屏是一张 CSS 背景图，弱网下要 10 秒上下，给足余量
+  var MAX = reduce ? 3500 : (isMobile ? 12000 : 9000);
   // 视频缓冲的最长等待：showreel 有 13 MB，旧值 4 秒会在视频远未就绪时就放行
   var MEDIA_TIMEOUT = reduce ? 3500 : 9000;
   // 到点仍连首帧都没有时的宽限期：宁可多等一会儿，也别让 Boot 结束时画面是空的
@@ -48,6 +49,32 @@
   var videoOk = true;
   var audioOk = true;
 
+  // 首屏那张图：手机端是 .hero__mobile-poster 的 CSS 背景，
+  // 桌面端是 <video poster>。两者都不会阻塞 window.load，
+  // 所以必须手动预载，否则 Boot 会在画面还是空的时候就结束。
+  var posterEl = null;
+  var posterDone = false;
+  var posterUrl = isMobile ? 'assets/hero-poster-mobile-2026-12.jpg' : 'assets/hero-poster-2026-12.jpg';
+
+  function preparePoster() {
+    if (!document.getElementById('hero')) { posterDone = true; return; }
+    var img = new Image();
+    posterEl = img;
+    img.onload = function () { posterDone = true; };
+    img.onerror = function () { posterDone = true; };
+    img.src = posterUrl;
+    // decode 比 onload 更接近「这帧真的能画出来」
+    if (img.decode) {
+      img.decode().then(function () { posterDone = true; }).catch(function () {});
+    }
+  }
+
+  function posterRatio() {
+    if (posterDone) { return 1; }
+    if (!posterEl) { return 1; }
+    return posterEl.complete ? 0.9 : 0.15;
+  }
+
   function nowMs() {
     return (window.performance && performance.now) ? performance.now() : Date.now();
   }
@@ -58,6 +85,7 @@
 
   function copyFor(value) {
     if (mediaTimedOut) { return ['网络较慢，继续进入', 'CONTINUE WITH SLOW LINK']; }
+    if (!posterDone && loaded && value >= 30) { return ['正在载入首屏画面', 'LOADING KEY FRAME']; }
     if (loaded && !mediaReady && value >= 34) { return ['正在缓冲影音', 'BUFFERING MEDIA']; }
     if (value < 28) { return ['正在建立连接', 'ESTABLISHING LINK']; }
     if (value < 58) { return ['正在校准画面', 'CALIBRATING FRAME']; }
@@ -254,15 +282,23 @@
     var elapsed = tick - start;
     if (elapsed >= MAX) { loaded = true; }
 
-    // 文档、字体、视频各占一部分真实权重，进度条只推进到它们真正就绪的位置
+    // 文档、字体、首屏图、视频各占一部分真实权重，进度条只推进到它们真正就绪的位置
     // 超过 MAX 就不再等文档（个别慢图不能拖死整个 Boot）
     var softDone = pageComplete || elapsed >= MAX;
     var docRatio = softDone ? 1 : (loaded ? 0.72 : 0.4);
     var fontRatio = softDone ? 1 : ((document.fonts && document.fonts.status === 'loaded') ? 1 : 0.35);
-    var resRatio = docRatio * 0.82 + fontRatio * 0.18;
-    var overall = resRatio * 0.42 + videoRatio() * 0.58;
+    var overall;
+    if (isMobile) {
+      // 手机端不加载视频，首屏画面完全由那张背景图决定，权重最大
+      overall = docRatio * 0.34 + fontRatio * 0.16 + posterRatio() * 0.5;
+    } else {
+      var resRatio = docRatio * 0.82 + fontRatio * 0.18;
+      overall = resRatio * 0.34 + posterRatio() * 0.12 + videoRatio() * 0.54;
+    }
 
-    if (loaded && elapsed >= MIN && mediaReady) {
+    // 首屏图没到位就不算完成，除非已经用满 MAX
+    var posterOk = posterDone || elapsed >= MAX;
+    if (loaded && elapsed >= MIN && mediaReady && posterOk) {
       target = 100;
     } else {
       target = Math.max(6, Math.min(94, overall * 100));
@@ -289,9 +325,10 @@
     });
     window.setTimeout(function () {
       if (!finished) { finish(); }
-    }, 17000);
+    }, isMobile ? 20000 : 17000);
   }
 
+  preparePoster();
   prepareMedia();
   if (document.readyState !== 'loading') { loaded = true; }
   document.addEventListener('DOMContentLoaded', function () { loaded = true; }, { once: true });

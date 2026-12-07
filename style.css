@@ -1376,7 +1376,9 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
   border-radius: 16px;
   background: var(--paper-2);
 }
+.member-note--small { max-width: 440px; }
 .member-note--small img { width: 100%; max-width: 440px; height: auto; aspect-ratio: auto; object-fit: contain; }
+.member-note--plain img { border: 1px solid var(--line); background: #fff; }
 .member-note figcaption {
   display: flex;
   justify-content: space-between;

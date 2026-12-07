@@ -1306,7 +1306,8 @@
       joined: '2026', based: '中国', focus: '合作 / 支持',
       avatar: 'assets/members/damon.jpg', w: 640, h: 640,
       bio: '优秀的合作伙伴。',
-      detail: '在团队需要的时候提供支持，是那种可以放心把事情交给他的人。'
+      detail: '在团队需要的时候提供支持，是那种可以放心把事情交给他的人。',
+      note: 'assets/members/notes/damon-note.jpg', noteCaption: 'Damon / 视觉记录', noteSmall: true, notePlain: true
     }
   ];
 
@@ -1352,7 +1353,7 @@
       '<p class="modal__desc">' + escapeHtml(member.bio) + '</p>' +
       (member.detail ? '<p class="modal__desc" style="margin-top:14px">' + escapeHtml(member.detail) + '</p>' : '') +
       (member.note
-        ? '<figure class="member-note' + (member.noteSmall ? ' member-note--small' : '') + '">' +
+        ? '<figure class="member-note' + (member.noteSmall ? ' member-note--small' : '') + (member.notePlain ? ' member-note--plain' : '') + '">' +
             '<img src="' + escapeHtml(member.note) + '" alt="' + escapeHtml(member.noteCaption || member.name) + '" decoding="async">' +
             '<figcaption><span>FIELD NOTE</span><span>' + escapeHtml(member.noteCaption || '') + '</span></figcaption>' +
           '</figure>'
