@@ -17,33 +17,148 @@
   var raf = window.requestAnimationFrame || function (fn) { return window.setTimeout(fn, 16); };
 
   /* ============================================================
-     HERO VIDEO — 手机端与减少动态偏好下不下载视频，只留海报
+     HERO VIDEO — 分层兜底，任一层失败都不会再停在死海报上
+     1) 正常自动播放
+     2) 被自动播放策略拦下 → 亮出播放按钮，等一次点击
+     3) 迟迟拿不到首帧（校园网/代理不认 Range）→ 整段下载成 blob 再播
      ============================================================ */
 
   var heroVideo = document.getElementById('heroVideo');
+  var heroDiag = null;
   if (heroVideo) {
     var heroQuery = window.matchMedia('(max-width: 620px)');
     var heroOnScreen = true;
+    var heroManual = false;
+    var heroPlayBtn = document.getElementById('heroPlay');
+    var heroStage = document.getElementById('hero');
+    var heroSrcCache = '';
+    var heroBlobTried = false;
+    var heroRetried = false;
+    var heroLastError = 'none';
 
-    var syncHeroVideo = function () {
-      if (heroQuery.matches || reduceMotion) {
-        heroVideo.pause();
-        heroVideo.preload = 'none';
-        return;
-      }
-      if (!heroOnScreen) {
-        heroVideo.pause();
-        return;
-      }
+    var heroSourceUrl = function () {
+      if (heroSrcCache) { return heroSrcCache; }
+      var source = heroVideo.querySelector('source');
+      heroSrcCache = (source && source.src) || heroVideo.currentSrc || heroVideo.src || '';
+      return heroSrcCache;
+    };
+
+    var setHeroManual = function (on) {
+      heroManual = !!on;
+      if (heroPlayBtn) { heroPlayBtn.hidden = !heroManual; }
+      if (heroStage) { heroStage.classList.toggle('is-manual', heroManual); }
+    };
+
+    var startHeroVideo = function () {
+      if (heroQuery.matches) { return; }
       heroVideo.preload = 'auto';
       var playback = heroVideo.play();
-      if (playback && playback.catch) { playback.catch(function () {}); }
+      if (playback && playback.catch) {
+        playback.catch(function (error) {
+          heroLastError = (error && error.name) || 'unknown';
+          // 被策略拦下：转手动，绝不静默吞掉
+          if (error && (error.name === 'NotAllowedError' || error.name === 'SecurityError')) {
+            setHeroManual(true);
+          }
+        });
+      }
+    };
+
+    // 部分校园网关/代理不返回 Range 分段，Chromium 会卡在首帧一直不播；
+    // 这种情况整段 GET 下载成 blob 再播，等同「新标签页打开也能放」的成功路径。
+    var heroBlobFallback = function () {
+      if (heroBlobTried || !window.fetch || !window.URL || !URL.createObjectURL) { return false; }
+      heroBlobTried = true;
+      var url = heroSourceUrl();
+      if (!url) { return false; }
+      fetch(url, { credentials: 'same-origin' }).then(function (response) {
+        if (!response.ok) { throw new Error('HTTP ' + response.status); }
+        return response.blob();
+      }).then(function (blob) {
+        heroVideo.src = URL.createObjectURL(blob);
+        heroVideo.load();
+        var playback = heroVideo.play();
+        if (playback && playback.catch) {
+          playback.catch(function (error) {
+            heroLastError = (error && error.name) || 'unknown';
+            setHeroManual(true);
+          });
+        }
+      }).catch(function (error) {
+        heroLastError = 'blob:' + ((error && error.name) || 'fail');
+        setHeroManual(true);
+      });
+      return true;
+    };
+
+    var heroWatch = window.setInterval(function () {
+      if (heroQuery.matches || !heroOnScreen) { return; }
+      if (heroVideo.readyState >= 1) { window.clearInterval(heroWatch); return; }
+      var waited = Date.now() - heroStartAt;
+      if (!heroRetried && waited > 5000) {
+        heroRetried = true;
+        try { heroVideo.load(); } catch (error) {}
+        startHeroVideo();
+        return;
+      }
+      if (!heroBlobTried && waited > 8500) { heroBlobFallback(); }
+    }, 1000);
+    var heroStartAt = Date.now();
+
+    var syncHeroVideo = function () {
+      if (heroQuery.matches) {
+        heroVideo.pause();
+        heroVideo.preload = 'none';
+        setHeroManual(false);
+        return;
+      }
+      if (!heroOnScreen) { heroVideo.pause(); return; }
+      if (heroManual) { return; }
+      startHeroVideo();
+    };
+
+    if (heroPlayBtn) {
+      heroPlayBtn.addEventListener('click', function () {
+        setHeroManual(false);
+        startHeroVideo();
+        if (heroVideo.readyState < 1) { heroBlobFallback(); }
+      });
+    }
+
+    heroVideo.addEventListener('playing', function () { setHeroManual(false); });
+    heroVideo.addEventListener('error', function () {
+      if (!heroQuery.matches) { setHeroManual(true); }
+    });
+
+    heroDiag = function () {
+      var videoError = heroVideo.error;
+      var bufferedEnd = 0;
+      try {
+        if (heroVideo.buffered && heroVideo.buffered.length) {
+          bufferedEnd = heroVideo.buffered.end(heroVideo.buffered.length - 1);
+        }
+      } catch (error) {}
+      return {
+        reduce: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+        paused: heroVideo.paused,
+        readyState: heroVideo.readyState,
+        networkState: heroVideo.networkState,
+        preload: heroVideo.preload,
+        duration: Number(heroVideo.duration || 0).toFixed(2),
+        currentTime: Number(heroVideo.currentTime || 0).toFixed(2),
+        bufferedEnd: Number(bufferedEnd).toFixed(2),
+        width: heroVideo.videoWidth,
+        muted: heroVideo.muted,
+        blobMode: heroBlobTried,
+        lastError: heroLastError,
+        mediaError: videoError ? (videoError.code + ':' + (videoError.message || '')) : 'none',
+        source: (heroSourceUrl() || '').split('/').slice(-1)[0]
+      };
     };
 
     syncHeroVideo();
     if (heroQuery.addEventListener) { heroQuery.addEventListener('change', syncHeroVideo); }
 
-    var heroStage = document.getElementById('hero');
     if (heroStage && 'IntersectionObserver' in window) {
       new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
@@ -52,6 +167,36 @@
         });
       }, { rootMargin: '200px 0px' }).observe(heroStage);
     }
+  }
+
+  /* ============================================================
+     HERO DIAG — 在地址后加 ?diag 打开：把这台机器的真实播放状态摊在
+     白底面板上，方便在别人的电脑上一眼看出卡在哪一层
+     ============================================================ */
+
+  if (heroDiag && /[?&]diag(=|&|$)/.test(window.location.search)) {
+    var diagPanel = document.createElement('pre');
+    diagPanel.style.cssText = 'position:fixed;left:0;top:0;z-index:2147483647;margin:0;padding:12px 14px;background:#fff;color:#111;font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;max-width:min(92vw,560px);box-shadow:0 8px 24px rgba(0,0,0,.28)';
+    document.body.appendChild(diagPanel);
+    var diagUA = navigator.userAgent;
+    var diagPolicy = 'n/a';
+    try {
+      if (navigator.getAutoplayPolicy) { diagPolicy = navigator.getAutoplayPolicy('mediaelement'); }
+    } catch (error) {}
+    var paintDiag = function () {
+      var state = heroDiag();
+      var lines = [];
+      lines.push('UA: ' + diagUA);
+      lines.push('vp: ' + window.innerWidth + '×' + window.innerHeight + ' / dpr ' + (window.devicePixelRatio || 1));
+      lines.push('autoplayPolicy: ' + diagPolicy + ' | blobSupported: ' + (typeof fetch === 'function'));
+      for (var key in state) {
+        if (Object.prototype.hasOwnProperty.call(state, key)) { lines.push(key + '=' + state[key]); }
+      }
+      diagPanel.textContent = lines.join('\n');
+    };
+    paintDiag();
+    window.setInterval(paintDiag, 500);
+    window.__wjHeroDebug = { blob: heroBlobFallback, diag: heroDiag };
   }
 
   /* ============================================================

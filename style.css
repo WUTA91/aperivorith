@@ -210,6 +210,45 @@ main:focus { outline: none; }
 .hero__mobile-poster { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero__video { z-index: 0; object-fit: cover; object-position: 50% 50%; filter: brightness(0.96) contrast(1.03) saturate(0.94); }
 .hero__mobile-poster { z-index: 1; display: none; background: url("assets/hero-poster-mobile-2026-12.jpg") center / cover no-repeat; }
+
+/* 首屏播放控制：只在自动播放被拦下、或解码失败时出现 */
+.hero__play {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(104px, 14vh, 158px);
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 20px 11px 17px;
+  border: 1px solid rgba(244, 241, 234, 0.3);
+  border-radius: 999px;
+  background: rgba(10, 10, 9, 0.46);
+  -webkit-backdrop-filter: blur(10px) saturate(1.08);
+  backdrop-filter: blur(10px) saturate(1.08);
+  color: #f4f1ea;
+  font-family: var(--font);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  cursor: pointer;
+  transform: translateX(-50%);
+  transition: background 0.3s ease, border-color 0.3s ease, transform 0.35s var(--ease);
+}
+.hero__play:hover {
+  background: rgba(10, 10, 9, 0.62);
+  border-color: rgba(244, 241, 234, 0.5);
+  transform: translateX(-50%) translateY(-2px);
+}
+.hero__play:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.hero__play[hidden] { display: none; }
+.hero__play-ico {
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 8px solid var(--accent);
+}
 .hero__shade {
   position: absolute; inset: 0; z-index: 2; pointer-events: none;
   background:
@@ -1866,6 +1905,7 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
   .hero__topbar.is-stuck .hero__nav-link { text-shadow: none; }
   .hero__video { display: none; }
   .hero__mobile-poster { display: block; }
+  .hero__play { display: none; }
   .hero__shade {
     background:
       radial-gradient(ellipse at 50% 50%, rgba(5, 5, 6, 0.22) 0%, rgba(5, 5, 6, 0.04) 34%, transparent 62%),

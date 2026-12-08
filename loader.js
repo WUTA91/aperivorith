@@ -170,19 +170,21 @@
 
   function prepareMedia() {
     var video = document.getElementById('heroVideo');
-    if (video && !isMobile && !reduce) {
+    if (video && !isMobile) {
       videoEl = video;
       try { video.pause(); } catch (error) {}
       try { video.currentTime = 0; } catch (error) {}
       try {
-        video.preload = 'auto';
+        video.preload = reduce ? 'metadata' : 'auto';
       } catch (error) {}
       video.addEventListener('play', function () {
         if (root.getAttribute('data-boot') === 'on') {
           try { video.pause(); video.currentTime = 0; } catch (error) {}
         }
       });
-      videoOk = mediaEnough(videoEl, 3);
+      // 系统「减少动态」的机器：影像不参与 Boot 判定，只取首帧，
+      // 等 Boot 结束再起播。否则这类机器会永远停在静止海报上。
+      videoOk = reduce ? true : mediaEnough(videoEl, 3);
       if (videoOk) { try { videoEl.preload = 'metadata'; } catch (error) {} }
     }
 
