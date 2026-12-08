@@ -647,7 +647,7 @@
       en: 'AIRPLANE FOCUS / WEB APP',
       desc: '打开地图，选一座机场，把一次专注飞成一段航线。专注计时、飞行记录与机场维基放在同一套视觉里。',
       notes: ['从机场选择开始，而不是从倒计时开始，让专注有具体的起点。', '计时、飞行记录与机场维基共用一张地图和一套视觉。', '每次专注都会留下可回看的航线，而不是一个结束的闹钟。'],
-      link: 'https://wj-airplane.wujingcn.top',
+      link: 'https://airfocus.wujingcn.top',
       linkLabel: '打开 Airplane 专注 ↗',
       search: 'airplane focus 专注 地图 网页 番茄钟 机场'
     },
@@ -716,17 +716,6 @@
       notes: ['5 套纸张主题，先看纸，再决定照片和字。', '正反面一起导出 1200×800 图片，不需要另开设计软件。', '从选图到导出都在浏览器里完成。'],
       link: '',
       search: '明信片 postcard 图片 导出 canvas 纸张'
-    },
-    {
-      title: '音频工作台输出样例',
-      group: 'content', sub: '样例素材', form: '内容',
-      date: '2026-11-28', hot: 33, year: '2026',
-      image: 'assets/covers/cover-outputs.webp', placeholder: false,
-      en: 'AUDIO WORKBENCH OUTPUTS',
-      desc: '一次转换的痕迹：从 WAV 到 FLAC，原速与变速版本并列保留，用来验证工作台的真实处理链路。',
-      notes: ['同一条音频的原速与变速版本并列保留，方便对照。', 'WAV 与 FLAC 两种输出，用来检查格式转换链路。', '这组样例不是展示图，而是工作台真实输出的留档。'],
-      link: '',
-      search: '音频工作台输出 样例 op sky flac wav 变速'
     }
   ];
 
@@ -770,7 +759,7 @@
   }
 
   var GROUP_TITLES = { all: '全部项目', web: '网页项目', app: '软件项目', content: '内容与素材' };
-  var SUB_ORDER = ['音乐播放器', '音色合成', '音频分析', '音频处理', '专注工具', '工具导航', '图片工具', '网络监测', '知识库', '样例素材'];
+  var SUB_ORDER = ['音乐播放器', '音色合成', '音频分析', '音频处理', '专注工具', '工具导航', '图片工具', '网络监测', '知识库'];
 
   function subsOf(group) {
     if (group === 'all') { return []; }
