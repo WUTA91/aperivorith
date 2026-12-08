@@ -666,7 +666,7 @@
       title: 'IP 探针',
       group: 'app', sub: '网络监测', form: '移动应用',
       date: '2026-10-22', hot: 70, year: '2026',
-      image: 'assets/covers/cover-ip.webp', placeholder: false,
+      image: 'assets/covers/cover-ip-mask.webp', placeholder: false,
       en: 'IP SCOPE / ANDROID APP',
       desc: '看清自己从哪儿联网，并记下每一次变化。纯网络层出口 IP 监测，v1.1.0 支持 10 / 30 / 60 秒三档自动监测。',
       notes: ['只读取网络层出口 IP，不依赖定位权限。', '10 / 30 / 60 秒三档监测频率，按需要选择。', '把每次变化记下来，方便回看网络出口是否稳定。'],
