@@ -1688,10 +1688,31 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
 }
 .legal__toc-title { margin-bottom: 6px; color: var(--faint); }
 .legal__toc a {
+  position: relative;
   color: var(--muted); text-decoration: none;
   transition: color 0.25s ease, transform 0.3s var(--ease);
 }
 .legal__toc a:hover { color: var(--ink); transform: translateX(4px); }
+/* 目录随滚动加深：仅在目录竖排的桌面端生效，≤1080px 时目录改为横向，不参与 */
+@media (min-width: 1081px) {
+  .legal__toc a::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -13px;
+    width: 5px;
+    height: 5px;
+    margin-top: -2.5px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0;
+    transform: scale(0.55);
+    transition: opacity 0.32s ease, transform 0.4s var(--ease);
+    pointer-events: none;
+  }
+  .legal__toc a.is-current { color: var(--ink); }
+  .legal__toc a.is-current::before { opacity: 1; transform: scale(1); }
+}
 .legal__body { display: flex; flex-direction: column; gap: clamp(36px, 5vw, 60px); max-width: 46em; }
 .legal__section { padding-top: 26px; border-top: 1px solid var(--line); }
 .legal__num { color: var(--faint); }

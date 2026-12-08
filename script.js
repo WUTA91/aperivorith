@@ -409,6 +409,57 @@
   }
 
   /* ============================================================
+     LEGAL TOC — 目录随滚动加深（仅桌面端竖排目录）
+     ============================================================ */
+
+  var legalToc = document.querySelector('.legal__toc');
+  if (legalToc) {
+    var tocLinks = Array.prototype.slice.call(legalToc.querySelectorAll('a[href^="#"]'));
+    var tocTargets = tocLinks.map(function (a) {
+      return document.getElementById(a.getAttribute('href').slice(1));
+    });
+    var tocFrame = null;
+    var tocDesktop = window.matchMedia('(min-width: 1081px)');
+
+    function clearToc() {
+      tocLinks.forEach(function (a) {
+        a.classList.remove('is-current');
+        a.removeAttribute('aria-current');
+      });
+    }
+
+    function syncToc() {
+      tocFrame = null;
+      // 横向目录（平板与手机）不做跟随高亮
+      if (!tocDesktop.matches) { clearToc(); return; }
+      var line = window.innerHeight * 0.42;
+      var active = -1;
+      for (var i = 0; i < tocTargets.length; i++) {
+        var target = tocTargets[i];
+        if (!target) { continue; }
+        if (target.getBoundingClientRect().top - line <= 0) { active = i; }
+      }
+      var atBottom = window.innerHeight + window.pageYOffset >= document.documentElement.scrollHeight - 4;
+      if (atBottom) { active = tocTargets.length - 1; }
+      tocLinks.forEach(function (a, i) {
+        var on = (i === active);
+        a.classList.toggle('is-current', on);
+        if (on) { a.setAttribute('aria-current', 'true'); } else { a.removeAttribute('aria-current'); }
+      });
+    }
+
+    function queueToc() {
+      if (tocFrame) { return; }
+      tocFrame = raf(syncToc);
+    }
+
+    window.addEventListener('scroll', queueToc, { passive: true });
+    window.addEventListener('resize', queueToc);
+    if (tocDesktop.addEventListener) { tocDesktop.addEventListener('change', queueToc); }
+    syncToc();
+  }
+
+  /* ============================================================
      DATA — 项目数据集中在这里，增删改只动这一段
      ============================================================ */
 
