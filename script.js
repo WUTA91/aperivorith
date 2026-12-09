@@ -643,7 +643,7 @@
       title: 'Airplane 专注',
       group: 'web', sub: '专注工具', form: '网站',
       date: '2026-08-12', hot: 82, year: '2026',
-      image: 'assets/covers/cover-airplane.webp', placeholder: false,
+      image: 'assets/covers/cover-airplane-color.webp', placeholder: false,
       en: 'AIRPLANE FOCUS / WEB APP',
       desc: '打开地图，选一座机场，把一次专注飞成一段航线。专注计时、飞行记录与机场维基放在同一套视觉里。',
       notes: ['从机场选择开始，而不是从倒计时开始，让专注有具体的起点。', '计时、飞行记录与机场维基共用一张地图和一套视觉。', '每次专注都会留下可回看的航线，而不是一个结束的闹钟。'],
