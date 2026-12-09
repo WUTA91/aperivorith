@@ -5,7 +5,7 @@
 
 @font-face {
   font-family: "HarmonyOS Sans SC";
-  src: url("assets/HarmonyOS_Sans_SC.ttf") format("truetype");
+  src: url("assets/HarmonyOS_Sans_SC-subset.woff2") format("woff2");
   /* optional：100ms 内拿不到字体就整页用系统字体，但继续后台下载并缓存；
      下次访问命中缓存后直接使用，不闪变。首访不阻塞渲染、不烧首屏时间。 */
   font-display: optional;

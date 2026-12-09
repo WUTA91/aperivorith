@@ -883,7 +883,7 @@
     });
     if (countEl) {
       var listLabel = state.group === 'all' ? '共 ' : String(GROUP_TITLES[state.group] || '').replace(/项目$/, '') + ' · ';
-      countEl.textContent = listLabel + pad2(list.length) + ' 个项目';
+      countEl.textContent = listLabel + (list.length ? pad2(list.length) : '0') + ' 个项目';
     }
     if (emptyEl) { emptyEl.hidden = list.length !== 0; }
     if (moreEl) {
@@ -1057,6 +1057,13 @@
       }
     }, closeDelay);
   }
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape' && event.key !== 'Esc') { return; }
+    if (!modal || modal.hidden || modal.classList.contains('is-closing')) { return; }
+    event.preventDefault();
+    closeDetail();
+  });
 
   function projectFromCard(card) {
     if (!card) { return null; }
