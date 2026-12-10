@@ -1594,5 +1594,136 @@
     });
   }
 
-})();
+  /* ============================================================
+     DEBUG · 字体自检面板
+     入口：?debug=1 或 #debug —— 建议直接把 ?debug=1 存成书签。
+     普通访客既看不到入口，也不会有这个 DOM 节点。
+     判定依据：font-display: optional 下，字体必须在首屏绘制前就绪才会被采用，
+     所以比较字体资源的 responseEnd 与 first-contentful-paint，即可知道
+     这次加载吃的到底是 HarmonyOS 还是系统字体。
+     ============================================================ */
 
+  function initDebugPanel() {
+    var FONT = 'HarmonyOS Sans SC';
+    var panel = null;
+    var timers = [];
+
+    function clearTimers() {
+      for (var i = 0; i < timers.length; i++) { window.clearTimeout(timers[i]); }
+      timers = [];
+    }
+
+    function findResource() {
+      var entries = performance.getEntriesByType('resource') || [];
+      for (var i = 0; i < entries.length; i++) {
+        if (entries[i].name.indexOf('HarmonyOS_Sans_SC') > -1) { return entries[i]; }
+      }
+      return null;
+    }
+
+    function findFcp() {
+      var paints = performance.getEntriesByType('paint') || [];
+      for (var i = 0; i < paints.length; i++) {
+        if (paints[i].name === 'first-contentful-paint') { return paints[i].startTime; }
+      }
+      return 0;
+    }
+
+    function collect() {
+      var raw = findResource();
+      var fcp = findFcp();
+      var ready = false;
+      try { ready = document.fonts.check('600 40px "' + FONT + '"'); } catch (err) {}
+      // 被拦截/失败的请求在 Resource Timing 里同样有条目，但体积为 0、字体也不可用，
+      // 所以「真的拿到了」要同时看体积或 document.fonts 是否认这个字。
+      var delivered = !!(raw && ((raw.decodedBodySize || raw.encodedBodySize) || ready));
+      var inTime = !!(delivered && fcp && raw.responseEnd && raw.responseEnd <= fcp);
+      return {
+        active: ready && inTime,
+        ready: ready,
+        inTime: inTime,
+        delivered: delivered,
+        raw: raw,
+        cached: !!(delivered && raw.transferSize === 0),
+        fcp: fcp,
+        size: delivered ? (raw.transferSize || raw.encodedBodySize || raw.decodedBodySize || 0) : 0,
+        fontEnd: delivered ? raw.responseEnd : 0,
+        duration: delivered ? raw.duration : 0
+      };
+    }
+
+    function row(key, value, tone) {
+      return '<div class="dbg__row"><span class="dbg__k">' + key + '</span>' +
+        '<span class="dbg__v' + (tone ? ' ' + tone : '') + '">' + value + '</span></div>';
+    }
+
+    function render() {
+      if (!panel) { return; }
+      var rowsEl = panel.querySelector('.dbg__rows');
+      if (!rowsEl) { return; }
+      var d = collect();
+      var sizeText = d.size ? (d.size / 1048576).toFixed(2) + ' MB' : '—';
+      var netText = d.delivered
+        ? (d.cached ? '磁盘缓存 · 0 ms' : sizeText + ' · ' + Math.round(d.duration) + ' ms')
+        : (d.raw ? '请求未完成' : '未请求');
+      var timingText = (d.fcp && d.delivered)
+        ? '首屏 ' + Math.round(d.fcp) + ' ms / 字体 ' + Math.round(d.fontEnd) + ' ms'
+        : (d.fcp ? '首屏 ' + Math.round(d.fcp) + ' ms / 字体未就绪' : '首屏未记录');
+      var dpr = window.devicePixelRatio
+        ? window.devicePixelRatio.toFixed(window.devicePixelRatio % 1 ? 1 : 0)
+        : '?';
+
+      rowsEl.innerHTML =
+        row('判定', d.active ? 'HarmonyOS 生效' : '系统字体回退', d.active ? 'dbg__v--on' : 'dbg__v--off') +
+        row('字体资源', netText) +
+        row('就绪时刻', timingText) +
+        row('首屏前就绪', d.inTime ? '是' : '否', d.inTime ? 'dbg__v--on' : 'dbg__v--off') +
+        row('字体状态', d.ready ? '已加载 · 可用' : '未加载') +
+        row('视口', window.innerWidth + '×' + window.innerHeight + ' @' + dpr + 'x') +
+        row('页面', (window.location.pathname || '/') + (reduceMotion ? ' · 已减弱动效' : ''));
+
+      panel.setAttribute('data-state', d.active ? 'on' : 'off');
+      panel.title = d.active
+        ? '本次加载使用 HarmonyOS Sans SC'
+        : '本次加载使用系统字体（字体未在首屏前就绪）';
+    }
+
+    function unmount() {
+      clearTimers();
+      if (panel) { panel.remove(); panel = null; }
+    }
+
+    function mount() {
+      if (panel) { return; }
+      panel = document.createElement('aside');
+      panel.className = 'dbg';
+      panel.setAttribute('role', 'status');
+      panel.setAttribute('aria-live', 'polite');
+      panel.innerHTML =
+        '<div class="dbg__head">' +
+          '<span class="dbg__title">Debug · 字体自检</span>' +
+          '<button class="dbg__close" type="button" aria-label="收起面板">×</button>' +
+        '</div>' +
+        '<div class="dbg__rows"></div>' +
+        '<p class="dbg__note">font-display: optional —— 字体若没在首屏前就绪，本次加载全程用系统字体且不换回；刷新或二次访问命中缓存后才会用上 HarmonyOS。</p>';
+      document.body.appendChild(panel);
+      panel.querySelector('.dbg__close').addEventListener('click', unmount);
+
+      render();
+      timers.push(window.setTimeout(render, 300));
+      timers.push(window.setTimeout(render, 1600));
+      if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
+        document.fonts.ready.then(render);
+      }
+    }
+
+    var params = null;
+    try { params = new URLSearchParams(window.location.search); } catch (err) { params = null; }
+    var hashOn = /(^|[&#])debug(=1)?(&|$)/.test(window.location.hash || '');
+    var queryOn = !!(params && params.has('debug') && params.get('debug') !== '0');
+    if (queryOn || hashOn) { mount(); }
+  }
+
+  initDebugPanel();
+
+})();
