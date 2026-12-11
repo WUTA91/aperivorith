@@ -31,7 +31,11 @@
   audio.setAttribute('data-track', '0');
   audio.className = 'sound-audio';
 
-  // 进入网站之后才开始缓冲背景音乐，不让 5.76 MB 音频拖住首屏。
+  // 背景音乐只在「用户真的想听」时才开始缓冲。
+  // 之前是进站 12 秒后无条件下载整首 5.76 MB，在弱网（宿舍 / 家用宽带跨境到
+  // Cloudflare 只有几十 KB/s）会把带宽吃满，首屏图片排不上队，表现为
+  // 「图出不来、刷新几次才出现」。现在改成：打开声音面板 / 点播放 / 开了
+  // 自动播放时用户第一次手势，才真正发请求。
   var bufferingStarted = false;
   function startBuffering() {
     if (bufferingStarted) { return; }
@@ -45,15 +49,6 @@
       audio.preload = 'auto';
       audio.load();
     } catch (error) {}
-  }
-  if (document.documentElement.getAttribute('data-boot') === 'on') {
-    document.addEventListener('wujing:bootend', startBuffering, { once: true });
-    // 兜底：Boot 异常没派发事件时，12 秒后照常开始缓冲。
-    window.setTimeout(startBuffering, 12000);
-  } else {
-    // 本会话已经看过 Boot，loader 不会派发 bootend，直接开始缓冲。
-    // 放到本轮末尾执行，确保 current 等状态已初始化。
-    window.setTimeout(startBuffering, 0);
   }
 
   var dock = document.createElement('div');
@@ -125,6 +120,13 @@
   var timeCurrent = dock.querySelector('[data-time-current]');
   var timeTotal = dock.querySelector('[data-time-total]');
   var trackButtons = Array.prototype.slice.call(dock.querySelectorAll('[data-track-index]'));
+
+  // 缓冲入口：碰右下角声音区就够；开了「打开浏览器时自动播放」的，则从第一次手势起准备。
+  dock.addEventListener('pointerdown', startBuffering, { passive: true, once: true });
+  if (readAuto()) {
+    document.addEventListener('pointerdown', startBuffering, { passive: true, once: true });
+    document.addEventListener('keydown', startBuffering, { once: true });
+  }
 
   var current = 0;
   var playing = false;

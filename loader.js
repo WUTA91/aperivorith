@@ -168,9 +168,22 @@
     if (videoOk) { markMediaReady(false); }
   }
 
+  // 弱网判定（2G/3G 或开了省流）。命中时不上 12.7 MB 的 hero 视频，
+  // 只保留海报，把带宽让给首屏文字与图片；视频文件本身不动。
+  function isSlowNet() {
+    try {
+      var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (!conn) { return false; }
+      if (conn.saveData) { return true; }
+      return /(^|\s)(slow-2g|2g|3g)($|\s)/.test(conn.effectiveType || '');
+    } catch (error) {
+      return false;
+    }
+  }
+
   function prepareMedia() {
     var video = document.getElementById('heroVideo');
-    if (video && !isMobile) {
+    if (video && !isMobile && !isSlowNet()) {
       videoEl = video;
       try { video.pause(); } catch (error) {}
       try { video.currentTime = 0; } catch (error) {}
@@ -188,8 +201,8 @@
       if (videoOk) { try { videoEl.preload = 'metadata'; } catch (error) {} }
     }
 
-    // 背景音乐不参与「能不能进入」的判定：首屏阶段完全不下载，
-    // 进入网站后由 sound.js 在后台自行缓冲。避免 5.76 MB 音频拖住整站加载。
+    // 背景音乐不参与「能不能进入」的判定：首屏完全不下载，
+    // 之后也只在用户真的去点声音时才缓冲（见 sound.js 的 startBuffering）。
     audioOk = true;
 
     if (videoOk) {

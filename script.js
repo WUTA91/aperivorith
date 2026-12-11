@@ -1725,6 +1725,24 @@
     if (queryOn || hashOn) { mount(); }
   }
 
+
+  // 弱网兜底：图片请求偶发被重置或超时后，浏览器不会自己重试，
+  // 表现为「图没出来，刷新才有」。这里给失败的图片加两次自动重试。
+  var imgRetry = function (event) {
+    var img = event.target;
+    if (!img || img.tagName !== 'IMG') { return; }
+    var tried = Number(img.getAttribute('data-retry') || 0);
+    if (tried >= 2) { return; }
+    var src = img.getAttribute('src');
+    if (!src) { return; }
+    img.setAttribute('data-retry', String(tried + 1));
+    var url;
+    try { url = new URL(src, window.location.href); } catch (err) { return; }
+    url.searchParams.set('r', String(tried + 1));
+    img.setAttribute('src', url.href);
+  };
+  document.addEventListener('error', imgRetry, true);
+
   initDebugPanel();
 
 })();
