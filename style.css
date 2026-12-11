@@ -5,7 +5,7 @@
 
 @font-face {
   font-family: "HarmonyOS Sans SC";
-  src: url("assets/HarmonyOS_Sans_SC-subset.woff2") format("woff2");
+  src: url("assets/HarmonyOS_Sans_SC-core.woff2") format("woff2");
   /* optional：100ms 内拿不到字体就整页用系统字体，但继续后台下载并缓存；
      下次访问命中缓存后直接使用，不闪变。首访不阻塞渲染、不烧首屏时间。 */
   font-display: optional;
@@ -1143,6 +1143,9 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
   text-align: left;
 }
 .work[hidden] { display: none; }
+/* 静态骨架：只在 JS 渲染前占位，撑住网格高度，避免页脚下移造成的 CLS */
+.work--skeleton { opacity: 0; pointer-events: none; }
+.work--skeleton .work__media { background: none; }
 .work__media {
   position: relative;
   overflow: hidden;
