@@ -1559,8 +1559,8 @@
       mail: 'yimadev@outlook.com',
       avatar: 'assets/members/qingshan.webp',
       avatarSet: 'assets/members/qingshan-96.webp 96w, assets/members/qingshan.webp 640w', w: 640, h: 640,
-      bio: '一个初中生，负责在抖音上发视频。',
-      detail: '负责团队在抖音的内容发布与账号维护。',
+      bio: '一个喜欢做网页和工具的初中生，目前在做英语单词学习网页。',
+      detail: '同时参与团队的内容制作，负责抖音平台的视频发布与账号维护。',
       note: 'assets/members/notes/qingshan-note.webp',
       noteSet: 'assets/members/notes/qingshan-note-720.webp 720w, assets/members/notes/qingshan-note.webp 1920w', noteCaption: '青山依旧 / 视觉记录'
     },
