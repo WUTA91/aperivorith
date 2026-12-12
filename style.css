@@ -1213,6 +1213,16 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
   color: inherit; text-decoration: none;
   cursor: pointer;
   text-align: left;
+  transition: transform 0.55s var(--ease);
+}
+/* 作品卡悬停：整卡轻抬，封面浮起来，编号亮起（成员卡在下方另有 -6px 版本） */
+.grid .work:hover,
+.grid .work:focus-visible { transform: translateY(-4px); }
+.grid .work:hover .work__num,
+.grid .work:focus-visible .work__num { color: var(--accent); }
+.grid .work__num { transition: color 0.35s ease; }
+@media (hover: none) {
+  .grid .work:active { transform: scale(0.99); transition-duration: 0.16s; }
 }
 .work[hidden] { display: none; }
 /* 静态骨架：只在 JS 渲染前占位，撑住网格高度，避免页脚下移造成的 CLS */
@@ -1225,6 +1235,11 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
   border-radius: var(--r-tile);
   aspect-ratio: 16 / 9;
   background: var(--paper-2);
+  transition: box-shadow 0.55s var(--ease);
+}
+.grid .work:hover .work__media,
+.grid .work:focus-visible .work__media {
+  box-shadow: 0 22px 40px -26px rgba(22, 21, 15, 0.42), 0 2px 10px -8px rgba(22, 21, 15, 0.24);
 }
 .work__media img {
   display: block; width: 100%; height: 100%;
@@ -1345,6 +1360,17 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
 .modal__cover--plate .work__plate { height: 100%; padding: 34px 38px; }
 .modal__cover--plate .work__plate-t { font-size: 30px; }
 .modal__content { padding: clamp(26px, 4vw, 44px); }
+/* 详情内容入场：面板整体起势后，内容按层次上浮淡入 */
+.modal__content > * { animation: detailIn 0.52s var(--ease) both; }
+.modal__content > *:nth-child(2) { animation-delay: 0.05s; }
+.modal__content > *:nth-child(3) { animation-delay: 0.1s; }
+.modal__content > *:nth-child(4) { animation-delay: 0.14s; }
+.modal__content > *:nth-child(5) { animation-delay: 0.18s; }
+.modal__content > *:nth-child(n + 6) { animation-delay: 0.22s; }
+@keyframes detailIn {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: none; }
+}
 .modal__kicker { margin: 0 0 12px; color: var(--faint); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; }
 .modal__content h3 { margin: 0 0 8px; font-size: clamp(26px, 3vw, 40px); font-weight: 600; letter-spacing: -0.02em; }
 .modal__en { display: block; margin: 0 0 22px; color: var(--faint); font-size: 10px; letter-spacing: 0.14em; }
@@ -1442,15 +1468,33 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
   border: 1px solid var(--line);
   border-radius: var(--r-card);
   background: var(--paper);
-  transition: transform 0.5s var(--ease), border-color 0.3s ease, background-color 0.5s var(--ease);
+  transition: transform 0.55s var(--ease), border-color 0.35s ease,
+    background-color 0.55s var(--ease), box-shadow 0.55s var(--ease);
 }
-.members__grid .work:hover {
-  transform: translateY(-3px);
-  border-color: var(--line-strong);
+/* 悬停：抬起 6px，边框与编号一起亮，头像轻推，角色行由淡转实 */
+.members__grid .work:hover,
+.members__grid .work:focus-visible {
+  transform: translateY(-6px);
+  border-color: var(--line-hover);
   background: var(--paper-2);
+  box-shadow: 0 20px 38px -24px rgba(22, 21, 15, 0.34), 0 2px 8px -6px rgba(22, 21, 15, 0.18);
 }
 .members__grid .work__body { padding: 34px 18px 18px; }
-.members__grid .work__meta { text-transform: none; letter-spacing: 0.02em; }
+.members__grid .work__num { transition: color 0.35s ease; }
+.members__grid .work:hover .work__num,
+.members__grid .work:focus-visible .work__num { color: var(--accent); }
+.members__grid .work__meta {
+  text-transform: none;
+  letter-spacing: 0.02em;
+  color: rgba(22, 21, 15, 0.36);
+  transition: color 0.42s ease;
+}
+.members__grid .work:hover .work__meta,
+.members__grid .work:focus-visible .work__meta { color: var(--ink-2); }
+/* 触屏没有 hover：按下的那一下给一点压缩反馈 */
+@media (hover: none) {
+  .members__grid .work:active { transform: scale(0.988); transition-duration: 0.16s; }
+}
 
 /* 卡片顶部那一条背景，只做衬托 */
 .member-band {
@@ -1508,7 +1552,10 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
   height: 100%;
   object-fit: cover;
   object-position: center 26%;
+  transition: scale 0.6s var(--ease);
 }
+.members__grid .work:hover .member-band__avatar img,
+.members__grid .work:focus-visible .member-band__avatar img { scale: 1.07; }
 .member-band__avatar--logo img { padding: 5px; object-fit: contain; object-position: center; }
 
 /* 详情弹层顶部背景带 */
