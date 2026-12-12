@@ -1551,7 +1551,10 @@
       avatar: 'assets/members/yarent80.webp',
       avatarSet: 'assets/members/yarent80-96.webp 96w, assets/members/yarent80.webp 320w', w: 320, h: 320,
       bio: '负责在 bilibili 发布视频。',
-      detail: '把团队的作品带到 B 站，让更多人看见。'
+      detail: '把团队的作品带到 B 站，让更多人看见。',
+      note: 'assets/members/notes/yarent80-note.webp',
+      noteSet: 'assets/members/notes/yarent80-note-720.webp 720w, assets/members/notes/yarent80-note.webp 1600w',
+      noteCaption: 'Yarent80 / 视觉记录'
     },
     {
       num: '06', name: '青山依旧', group: 'MEDIA', role: '合作伙伴 / 视频宣发',
