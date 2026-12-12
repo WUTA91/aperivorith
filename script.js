@@ -631,6 +631,19 @@
 
   var PROJECTS = [
     {
+      title: '弈码 YIMA',
+      group: 'web', sub: '背词工具', form: '网站', by: '青山依旧',
+      date: '2026-12-12', hot: 96, year: '2026',
+      image: 'assets/covers/cover-yima.webp',
+      imageSet: 'assets/covers/cover-yima-600.webp 600w, assets/covers/cover-yima.webp 1200w', placeholder: false,
+      en: 'YIMA ENGLISH / VOCABULARY TRAINER',
+      desc: '把背单词做成一整套可切换的练习：五档词库、中英互译，选择、拼写、卡片记忆与强化练习都在同一页里完成，也能直接搜任意单词查释义。',
+      notes: ['小学 849 词到高考 3867 词，五档词库按阶段切换，不用自己整理词表。', '选择、拼写、卡片记忆与强化互译共用一份进度，学到哪儿一眼看得到。', '不限词库：输入中文查英文、输入英文查释义，词库外的单词联网补上。'],
+      link: 'https://yima-words.netlify.app',
+      linkLabel: '打开 弈码 YIMA ↗',
+      search: '弈码 yima 英语 单词 背单词 词汇 六级 四级 高考 中考 小学 拼写 卡片 互译'
+    },
+    {
       title: '音频工作台',
       group: 'app', sub: '音频处理', form: '桌面软件',
       date: '2026-11-29', hot: 95, year: '2026',
@@ -842,7 +855,8 @@
         '<span class="work__num">' + pad2(index + 1) + '</span>' +
         '<h3 class="work__title">' + escapeHtml(project.title) + '</h3>' +
         '<span class="work__arrow" aria-hidden="true">↗</span>' +
-        '<span class="work__meta">' + escapeHtml(project.form) + ' · ' + escapeHtml(project.sub) + '</span>' +
+        '<span class="work__meta">' + escapeHtml(project.form) + ' · ' + escapeHtml(project.sub) +
+          (project.by ? ' · ' + escapeHtml(project.by) : '') + '</span>' +
       '</div>' +
       '</article>';
   }
@@ -865,7 +879,7 @@
     if (state.sub !== 'all' && project.sub !== state.sub) { return false; }
     var q = state.query.trim().toLowerCase();
     if (!q) { return true; }
-    var haystack = [project.title, project.en, project.form, project.sub, project.meta, project.desc, project.search]
+    var haystack = [project.title, project.en, project.form, project.sub, project.meta, project.by, project.desc, project.search]
       .filter(Boolean).join(' ').toLowerCase();
     return haystack.indexOf(q) !== -1;
   }
@@ -1004,6 +1018,7 @@
         '<div><dt>形态</dt><dd>' + escapeHtml(project.form) + '</dd></div>' +
         '<div><dt>用途</dt><dd>' + escapeHtml(project.sub) + '</dd></div>' +
         '<div><dt>年份</dt><dd>' + project.year + '</dd></div>' +
+        (project.by ? '<div><dt>制作</dt><dd>' + escapeHtml(project.by) + '</dd></div>' : '') +
         '<div><dt>入口</dt><dd>' + link + '</dd></div>' +
       '</dl>' +
       detailNavMarkup(index);
@@ -1540,7 +1555,8 @@
     },
     {
       num: '06', name: '青山依旧', group: 'MEDIA', role: '合作伙伴 / 视频宣发',
-      joined: '2026', based: '中国', focus: '抖音 / 视频',
+      joined: '2026', based: '中国', focus: '抖音 / 视频 · 弈码开发',
+      mail: 'yimadev@outlook.com',
       avatar: 'assets/members/qingshan.webp',
       avatarSet: 'assets/members/qingshan-96.webp 96w, assets/members/qingshan.webp 640w', w: 640, h: 640,
       bio: '一个初中生，负责在抖音上发视频。',
@@ -1624,6 +1640,7 @@
         '<div><dt>所在地</dt><dd>' + escapeHtml(member.based) + '</dd></div>' +
         '<div><dt>侧重</dt><dd>' + escapeHtml(member.focus) + '</dd></div>' +
         '<div><dt>身份</dt><dd>' + escapeHtml(member.group === 'FOUNDER' ? '创始人' : (member.group === 'MEDIA' ? '内容宣发' : '合作伙伴')) + '</dd></div>' +
+        (member.mail ? '<div><dt>联系</dt><dd><a class="modal__link" href="mailto:' + escapeHtml(member.mail) + '">' + escapeHtml(member.mail) + '</a></dd></div>' : '') +
       '</dl>';
     modal.hidden = false;
     document.body.classList.add('modal-open');
