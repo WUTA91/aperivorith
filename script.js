@@ -64,6 +64,20 @@
       }
     };
 
+    // 标签页切走时别让 12.7 MB 的循环视频继续解码，回到前台再接着放
+    var heroPausedByTab = false;
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        if (!heroVideo.paused && !heroManual) {
+          heroPausedByTab = true;
+          heroVideo.pause();
+        }
+      } else if (heroPausedByTab) {
+        heroPausedByTab = false;
+        if (!heroManual) { startHeroVideo(); }
+      }
+    });
+
     // 部分校园网关/代理不返回 Range 分段，Chromium 会卡在首帧一直不播；
     // 这种情况整段 GET 下载成 blob 再播，等同「新标签页打开也能放」的成功路径。
     var heroBlobFallback = function () {
@@ -643,7 +657,8 @@
       title: 'Airplane 专注',
       group: 'web', sub: '专注工具', form: '网站',
       date: '2026-08-12', hot: 82, year: '2026',
-      image: 'assets/covers/cover-airplane-color.webp', placeholder: false,
+      image: 'assets/covers/cover-airplane-color.webp',
+      imageSet: 'assets/covers/cover-airplane-color-600.webp 600w, assets/covers/cover-airplane-color.webp 1200w', placeholder: false,
       en: 'AIRPLANE FOCUS / WEB APP',
       desc: '打开地图，选一座机场，把一次专注飞成一段航线。专注计时、飞行记录与机场维基放在同一套视觉里。',
       notes: ['从机场选择开始，而不是从倒计时开始，让专注有具体的起点。', '计时、飞行记录与机场维基共用一张地图和一套视觉。', '每次专注都会留下可回看的航线，而不是一个结束的闹钟。'],
@@ -815,7 +830,9 @@
   function cardMarkup(project, index) {
     var media = project.placeholder
       ? plateMarkup(project)
-      : '<img src="' + escapeHtml(project.image) + '" width="1200" height="675" loading="lazy" decoding="async" alt="' +
+      : '<img src="' + escapeHtml(project.image) + '"' +
+        (project.imageSet ? ' srcset="' + escapeHtml(project.imageSet) + '" sizes="(max-width: 620px) 92vw, (max-width: 1080px) 46vw, 30vw"' : '') +
+        ' width="1200" height="675" loading="lazy" decoding="async" alt="' +
         escapeHtml(project.title) + ' 项目封面">';
     return '<article class="work' + (project.placeholder ? ' work--placeholder' : '') + '"' +
       ' data-index="' + index + '"' +
@@ -1082,11 +1099,17 @@
       groupTabs.addEventListener('click', function (event) {
         var button = event.target.closest('.tab');
         if (!button) { return; }
+        // 分组签每次筛选都会重排 DOM，键盘用户会丢掉焦点，这里重挂回去
+        var keepFocus = document.activeElement === button;
         state.group = button.getAttribute('data-group');
         state.sub = 'all';
         renderGroupTabs();
         renderSubTabs();
         apply();
+        if (keepFocus) {
+          var fresh = groupTabs.querySelector('.tab[data-group="' + state.group + '"]');
+          if (fresh && fresh.focus) { fresh.focus({ preventScroll: true }); }
+        }
       });
     }
 
@@ -1094,9 +1117,14 @@
       subTabs.addEventListener('click', function (event) {
         var button = event.target.closest('.subtab');
         if (!button) { return; }
+        var keepFocus = document.activeElement === button;
         state.sub = button.getAttribute('data-sub');
         renderSubTabs();
         apply();
+        if (keepFocus) {
+          var fresh = subTabs.querySelector('.subtab[data-sub="' + state.sub + '"]');
+          if (fresh && fresh.focus) { fresh.focus({ preventScroll: true }); }
+        }
       });
     }
 
@@ -1112,13 +1140,30 @@
       });
     });
 
+    var searchClear = document.getElementById('searchClear');
+    var syncClearBtn = function () {
+      if (searchClear) { searchClear.hidden = !searchInput.value; }
+    };
+
     if (searchInput) {
       var searchTimer = 0;
+      syncClearBtn();
       searchInput.addEventListener('input', function () {
         window.clearTimeout(searchTimer);
         var value = searchInput.value;
         searchTimer = window.setTimeout(function () { state.query = value; apply(); }, 140);
       });
+      searchInput.addEventListener('input', syncClearBtn);
+      if (searchClear) {
+        searchClear.addEventListener('click', function () {
+          window.clearTimeout(searchTimer);
+          searchInput.value = '';
+          state.query = '';
+          apply();
+          syncClearBtn();
+          searchInput.focus();
+        });
+      }
       searchInput.addEventListener('keydown', function (event) {
         if (event.isComposing || event.keyCode === 229) { return; }
         if (event.key === 'Escape') {
@@ -1451,22 +1496,26 @@
     {
       num: '01', name: '无他', group: 'FOUNDER', role: '创始人 / 产品总监 / 视觉设计',
       joined: '2025.12', based: '中国', focus: '产品 / 视觉', logo: true,
-      avatar: 'assets/members/wuta.webp', w: 640, h: 640,
+      avatar: 'assets/members/wuta.webp',
+      avatarSet: 'assets/members/wuta-96.webp 96w, assets/members/wuta.webp 640w', w: 640, h: 640,
       bio: '高中生一名，国家级帆船运动员，無境团队创始人之一，坚持卓越的设计理念。',
       detail: '负责团队的产品方向与视觉设计，习惯从一张草图开始，把想法一步步推到可以上线的状态。相信好的设计不需要解释太多。',
-      note: 'assets/members/notes/wuta-note.webp', noteCaption: '海边的船 / 2026'
+      note: 'assets/members/notes/wuta-note.webp',
+      noteSet: 'assets/members/notes/wuta-note-720.webp 720w, assets/members/notes/wuta-note.webp 1453w', noteCaption: '海边的船 / 2026'
     },
     {
       num: '02', name: '风起多意', group: 'FOUNDER', role: '创始人 / 产品策划 / 应用总监',
       joined: '2025.12', based: '中国', focus: '产品 / 策划',
-      avatar: 'assets/members/fengqi.webp', w: 640, h: 640,
+      avatar: 'assets/members/fengqi.webp',
+      avatarSet: 'assets/members/fengqi-96.webp 96w, assets/members/fengqi.webp 640w', w: 640, h: 640,
       bio: '臭指挥 AI 的中学生，对数码、网络有兴趣和较浅的研究，「無境」命名创意灵感提供者。',
       detail: '负责团队的产品策划与应用方向，喜欢把零散的点子整理成可以执行的计划。'
     },
     {
       num: '03', name: '。', group: 'PARTNER', role: '合作伙伴 / 工具箱开发者',
       joined: '2026', based: '中国', focus: '工具 / 开发',
-      avatar: 'assets/members/liu.webp', w: 966, h: 1065,
+      avatar: 'assets/members/liu.webp',
+      avatarSet: 'assets/members/liu-96.webp 96w, assets/members/liu.webp 966w', w: 966, h: 1065,
       bio: '工具箱开发者，主要在做 L-Mini Tools。',
       detail: '负责 L-Mini Tools 的设计与开发，喜欢尝试各种工具，也喜欢把工具做得更简单一点。',
       note: 'assets/members/notes/liu-note.webp', noteCaption: 'L-Mini Tools / 视觉记录', noteSmall: true
@@ -1474,30 +1523,36 @@
     {
       num: '04', name: '啥也不想干', group: 'PARTNER', role: '合作伙伴 / 地图与视觉',
       joined: '2026', based: '中国', focus: '地图 / 视觉',
-      avatar: 'assets/members/shaye.webp', w: 640, h: 640,
+      avatar: 'assets/members/shaye.webp',
+      avatarSet: 'assets/members/shaye-96.webp 96w, assets/members/shaye.webp 640w', w: 640, h: 640,
       bio: '一个酷爱研究交通、地图的高中生，擅长 QGIS 地图制作，精通 Adobe Ai、Ps 及 WPS 软件。',
       detail: '为团队提供地图制作与视觉支持，喜欢在真实的地理信息里寻找秩序和美感。',
-      note: 'assets/members/notes/shaye-note.webp', noteCaption: '天山 / 2026'
+      note: 'assets/members/notes/shaye-note.webp',
+      noteSet: 'assets/members/notes/shaye-note-720.webp 720w, assets/members/notes/shaye-note.webp 1138w', noteCaption: '天山 / 2026'
     },
     {
       num: '05', name: 'Yarent80', group: 'MEDIA', role: '视频宣发 / BILIBILI',
       joined: '2026', based: '中国', focus: 'B站 / 视频',
-      avatar: 'assets/members/yarent80.webp', w: 320, h: 320,
+      avatar: 'assets/members/yarent80.webp',
+      avatarSet: 'assets/members/yarent80-96.webp 96w, assets/members/yarent80.webp 320w', w: 320, h: 320,
       bio: '负责在 bilibili 发布视频。',
       detail: '把团队的作品带到 B 站，让更多人看见。'
     },
     {
       num: '06', name: '青山依旧', group: 'MEDIA', role: '合作伙伴 / 视频宣发',
       joined: '2026', based: '中国', focus: '抖音 / 视频',
-      avatar: 'assets/members/qingshan.webp', w: 640, h: 640,
+      avatar: 'assets/members/qingshan.webp',
+      avatarSet: 'assets/members/qingshan-96.webp 96w, assets/members/qingshan.webp 640w', w: 640, h: 640,
       bio: '一个初中生，负责在抖音上发视频。',
       detail: '负责团队在抖音的内容发布与账号维护。',
-      note: 'assets/members/notes/qingshan-note.webp', noteCaption: '青山依旧 / 视觉记录'
+      note: 'assets/members/notes/qingshan-note.webp',
+      noteSet: 'assets/members/notes/qingshan-note-720.webp 720w, assets/members/notes/qingshan-note.webp 1920w', noteCaption: '青山依旧 / 视觉记录'
     },
     {
       num: '07', name: 'Damon', group: 'PARTNER', role: '合作伙伴',
       joined: '2026', based: '中国', focus: '合作 / 支持',
-      avatar: 'assets/members/damon.webp', w: 640, h: 640,
+      avatar: 'assets/members/damon.webp',
+      avatarSet: 'assets/members/damon-96.webp 96w, assets/members/damon.webp 640w', w: 640, h: 640,
       bio: '优秀的合作伙伴。',
       detail: '在团队需要的时候提供支持，是那种可以放心把事情交给他的人。',
       note: 'assets/members/notes/damon-note.webp', noteCaption: 'Damon / 视觉记录', noteSmall: true, notePlain: true, noteLight: true
@@ -1509,14 +1564,18 @@
   function memberCardMarkup(member, index) {
     var bandClass = 'member-band' + (member.note ? (member.noteLight ? ' member-band--light' : '') : ' member-band--plain');
     var bandImg = member.note
-      ? '<img class="member-band__img" src="' + escapeHtml(member.note) + '" alt="" loading="lazy" decoding="async">'
+      ? '<img class="member-band__img" src="' + escapeHtml(member.note) + '"' +
+        (member.noteSet ? ' srcset="' + escapeHtml(member.noteSet) + '" sizes="(max-width: 1080px) 90vw, 356px"' : '') +
+        ' alt="" loading="lazy" decoding="async">'
       : '';
     var avatarClass = 'member-band__avatar' + (member.logo ? ' member-band__avatar--logo' : '');
     return '<article class="work member" data-member="' + index + '" tabindex="0" role="button" aria-label="查看 ' + escapeHtml(member.name) + ' 的档案">' +
       '<div class="' + bandClass + '">' +
         bandImg +
-        '<span class="' + avatarClass + '"><img src="' + escapeHtml(member.avatar) + '" width="' + member.w +
-          '" height="' + member.h + '" loading="lazy" decoding="async" alt="' + escapeHtml(member.name) + ' 的头像"></span>' +
+        '<span class="' + avatarClass + '"><img src="' + escapeHtml(member.avatar) + '"' +
+          (member.avatarSet ? ' srcset="' + escapeHtml(member.avatarSet) + '" sizes="48px"' : '') +
+          ' width="' + member.w + '" height="' + member.h + '" loading="lazy" decoding="async" alt="' +
+          escapeHtml(member.name) + ' 的头像"></span>' +
       '</div>' +
       '<div class="work__body">' +
         '<span class="work__num">' + member.num + '</span>' +
