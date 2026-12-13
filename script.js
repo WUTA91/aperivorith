@@ -652,7 +652,11 @@
       desc: '在本地把一段音频整理妥当：格式、标签、响度各归其位。核心处理全部在本机完成，默认不联网，转换前后可对照试听。',
       notes: ['本地优先：核心转换不把文件上传到服务器。', '一条处理链里完成格式、标签与响度，减少来回切工具。', '转换前后可对照试听，结果保留在自己的机器上。'],
       link: '',
-      search: '音频工作台 audio workbench electron 格式 转换 响度 标签'
+      download: {
+        href: 'https://pan.baidu.com/s/1BpbVgZhWD8faqGWt5An6Kw',
+        meta: '168.2 MB · v1.0.4 · Windows 安装包'
+      },
+      search: '音频工作台 audio workbench electron 格式 转换 响度 标签 安装包 下载 百度网盘'
     },
     {
       title: '共鸣电台',
@@ -701,7 +705,11 @@
       desc: '看清自己从哪儿联网，并记下每一次变化。纯网络层出口 IP 监测，v1.1.0 支持 10 / 30 / 60 秒三档自动监测。',
       notes: ['只读取网络层出口 IP，不依赖定位权限。', '10 / 30 / 60 秒三档监测频率，按需要选择。', '把每次变化记下来，方便回看网络出口是否稳定。'],
       link: '',
-      search: 'ip 探针 ip scope android 监测 网络 出口'
+      download: {
+        href: 'https://pan.baidu.com/s/1NvHf-48xJx3pwxJcKAU79g',
+        meta: 'Android · v1.1.0 · APK'
+      },
+      search: 'ip 探针 ip scope android 监测 网络 出口 apk 安装包 下载 百度网盘'
     },
     {
       title: 'L-Mini Tools',
@@ -724,7 +732,11 @@
       desc: '一套面向独立音乐人的完整制作手册：从创作全流程、调式和声、编曲配器，到录音混音、发行版权，共 17 个可检索分册。',
       notes: ['按制作流程组织，而不是按术语堆目录。', '17 个分册覆盖创作、编曲、录音、混音、发行与版权。', '分册可检索，方便在具体问题里快速定位。'],
       link: '',
-      search: '音乐制作知识库 编曲 混音 歌词 文档 手册'
+      download: {
+        href: 'https://pan.baidu.com/s/1JyT7NjAHSttep8fwoVg8Wg',
+        meta: '17 分册 · 阅读版'
+      },
+      search: '音乐制作知识库 编曲 混音 歌词 文档 手册 下载 百度网盘 分册'
     },
     {
       title: '频谱分解台',
@@ -1001,7 +1013,9 @@
     var link = project.link
       ? '<a class="modal__link" href="' + escapeHtml(project.link) + '" target="_blank" rel="noopener noreferrer">' +
         escapeHtml(project.linkLabel || project.link) + '</a>'
-      : '<span class="modal__none">暂未公开</span>';
+      : (project.download
+          ? '<span class="modal__none">站内获取 ↓</span>'
+          : '<span class="modal__none">暂未公开</span>');
     // 一个项目可能有多个入口（自有站点 + 外部平台），后续的用斜线接在同一格
     if (project.linkMore && project.linkMore.length) {
       link += project.linkMore.map(function (extra) {
@@ -1019,14 +1033,42 @@
         }).join('') +
         '</ul></div>';
     }
+    var dlBlock = '';
+    if (project.download) {
+      var dlMeta = project.download.meta ? escapeHtml(project.download.meta) : '';
+      var dlMail = 'mailto:' + MAIL_TO + '?subject=' + encodeURIComponent('申请获取：' + project.title);
+      dlBlock = '<div class="modal__dl">' +
+        '<div class="modal__dl-main">' +
+          '<p class="modal__dl-title mono">获取 / GET' + (dlMeta ? ' · ' + dlMeta : '') + '</p>' +
+          '<div class="modal__dl-row"><span class="modal__dl-k mono">网盘链接</span>' +
+            '<span class="modal__dl-field"><span class="modal__dl-url">' + escapeHtml(project.download.href) + '</span>' +
+              '<a class="modal__dl-go" href="' + escapeHtml(project.download.href) + '" target="_blank" rel="noopener noreferrer nofollow" aria-label="打开网盘链接"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.6 2.8 L10.8 8 L5.6 13.2"></path></svg></a>' +
+            '</span>' +
+          '</div>' +
+          '<div class="modal__dl-row"><span class="modal__dl-k mono">提取码</span>' +
+            '<span class="modal__dl-field modal__dl-field--hint">请见下方说明</span>' +
+          '</div>' +
+          '<p class="modal__dl-tip">入群后 <b>@Q群管家</b> 发送「密码」，自动回复网盘提取码。</p>' +
+          '<div class="modal__dl-actions">' +
+            '<button class="modal__dl-copy" type="button" data-copy="' + QQ_GROUP + '">群号 ' + QQ_GROUP + '</button>' +
+            '<a class="modal__dl-mail" href="' + dlMail + '">拿不到？写信申请</a>' +
+          '</div>' +
+        '</div>' +
+        '<figure class="modal__dl-qr">' +
+          '<img src="assets/qr/qq-group-v2.webp" width="285" height="285" alt="無境 QQ 官方群二维码" loading="lazy" decoding="async">' +
+          '<figcaption class="mono">QQ 群 / SCAN</figcaption>' +
+        '</figure>' +
+      '</div>';
+    }
     modalContent.innerHTML =
       cover +
       '<p class="modal__kicker">' + escapeHtml(groupLabel(project.group)) + ' / ' + escapeHtml(project.sub) +
-        ' · ' + (project.link ? '公开入口' : '内部档案') + '</p>' +
+        ' · ' + ((project.link || project.download) ? '公开入口' : '内部档案') + '</p>' +
       '<h3>' + escapeHtml(project.title) + '</h3>' +
       '<p class="modal__en mono">' + escapeHtml(project.en) + ' / ' + project.year + '</p>' +
       '<p class="modal__desc">' + escapeHtml(project.desc) + '</p>' +
       notes +
+      dlBlock +
       '<dl class="modal__facts">' +
         '<div><dt>形态</dt><dd>' + escapeHtml(project.form) + '</dd></div>' +
         '<div><dt>用途</dt><dd>' + escapeHtml(project.sub) + '</dd></div>' +
@@ -1329,6 +1371,7 @@
   }
 
   var MAIL_TO = 'info@wujingcn.top';
+  var QQ_GROUP = '1040398337';
 
   function mailSubject(kind, data) {
     var isReport = kind === 'report';
@@ -1456,49 +1499,54 @@
     });
   });
 
-  var copyButtons = document.querySelectorAll('[data-copy]');
-  copyButtons.forEach(function (button) {
-    var originalLabel = button.textContent;
-    var resetTimer = 0;
-    button.addEventListener('click', function () {
-      var text = button.getAttribute('data-copy') || '';
-      var done = function () {
-        window.clearTimeout(resetTimer);
-        button.textContent = '已复制';
-        button.classList.add('is-done');
-        resetTimer = window.setTimeout(function () {
-          button.textContent = originalLabel;
-          button.classList.remove('is-done');
-          resetTimer = 0;
-        }, 1600);
-      };
-      var fallback = function () {
-        var input = document.createElement('textarea');
-        input.value = text;
-        input.setAttribute('readonly', '');
-        input.style.position = 'fixed';
-        input.style.opacity = '0';
-        var previousFocus = document.activeElement;
-        document.body.appendChild(input);
-        input.select();
-        var copied = false;
-        try { copied = document.execCommand('copy'); } catch (err) { copied = false; }
-        document.body.removeChild(input);
-        if (previousFocus && typeof previousFocus.focus === 'function') {
-          previousFocus.focus({ preventScroll: true });
-        }
-        if (copied) { done(); }
-      };
-      if (navigator.clipboard && window.isSecureContext) {
-        try {
-          navigator.clipboard.writeText(text).then(done).catch(fallback);
-        } catch (err) {
-          fallback();
-        }
-      } else {
+  // 事件委托：详情里的「群号」按钮是每次打开弹层动态生成的，静态查询抓不到
+  document.addEventListener('click', function (event) {
+    var el = event.target;
+    var button = el && el.closest ? el.closest('[data-copy]') : null;
+    if (!button) { return; }
+    var text = button.getAttribute('data-copy') || '';
+    var originalLabel = button.getAttribute('data-label');
+    if (originalLabel === null) {
+      originalLabel = button.textContent;
+      button.setAttribute('data-label', originalLabel);
+    }
+    var timer = 0;
+    var done = function () {
+      window.clearTimeout(timer);
+      button.textContent = '已复制';
+      button.classList.add('is-done');
+      timer = window.setTimeout(function () {
+        button.textContent = originalLabel;
+        button.classList.remove('is-done');
+      }, 1600);
+    };
+    var fallback = function () {
+      var input = document.createElement('textarea');
+      input.value = text;
+      input.setAttribute('readonly', '');
+      input.style.position = 'fixed';
+      input.style.opacity = '0';
+      var previousFocus = document.activeElement;
+      document.body.appendChild(input);
+      input.select();
+      input.setSelectionRange(0, text.length);
+      var copied = false;
+      try { copied = document.execCommand('copy'); } catch (err) { copied = false; }
+      document.body.removeChild(input);
+      if (previousFocus && typeof previousFocus.focus === 'function') {
+        previousFocus.focus({ preventScroll: true });
+      }
+      if (copied) { done(); }
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        navigator.clipboard.writeText(text).then(done).catch(fallback);
+      } catch (err) {
         fallback();
       }
-    });
+    } else {
+      fallback();
+    }
   });
 
   var countFields = Array.prototype.slice.call(document.querySelectorAll('[data-count-for]'));
