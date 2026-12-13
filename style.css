@@ -1056,6 +1056,27 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
 .sitefoot__social:hover span,
 .sitefoot__social:focus-visible span { color: rgba(244,241,234,0.88); }
 .sitefoot__social:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* 底部黑框里的常用问题 */
+.sitefoot__faq {
+  max-width: var(--wrap);
+  margin: clamp(40px, 5vw, 64px) auto 0;
+  padding-top: clamp(30px, 3.4vw, 44px);
+  border-top: 1px solid rgba(244,241,234,0.14);
+}
+.sitefoot__faq .sec-head {
+  padding-bottom: 20px;
+  margin-bottom: 0;
+  border-bottom-color: rgba(244,241,234,0.14);
+}
+.sitefoot__faq .sec-title { color: #f4f1ea; font-size: clamp(19px, 1.6vw, 24px); }
+.sitefoot__faq .sec-side { color: rgba(244,241,234,0.34); }
+.sitefoot__faq .faq-item { padding: 18px 0 20px; border-bottom-color: rgba(244,241,234,0.13); }
+.sitefoot__faq .faq-item summary { color: rgba(244,241,234,0.92); }
+.sitefoot__faq .faq-item summary::after { color: rgba(244,241,234,0.38); }
+.sitefoot__faq .faq-item[open] summary::after { color: rgba(244,241,234,0.62); }
+.sitefoot__faq .faq-item p { color: rgba(244,241,234,0.62); font-size: 12.5px; line-height: 1.9; }
+.sitefoot__faq .faq-item p a { color: #f4f1ea; }
+
 .sitefoot__legal {
   max-width: var(--wrap);
   margin: 54px auto 0;
