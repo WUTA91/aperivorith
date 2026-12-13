@@ -1588,6 +1588,11 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
   inset: 0;
   background: linear-gradient(180deg, rgba(8, 8, 6, 0.32) 0%, rgba(8, 8, 6, 0.78) 100%);
 }
+/* 亮画面（白浪、天空、雪地之类）：压深下半段，保证名字与 FIELD NOTE 压得住 */
+.member-hero--dim::after {
+  background: linear-gradient(180deg, rgba(8, 8, 6, 0.3) 0%, rgba(8, 8, 6, 0.58) 42%, rgba(8, 8, 6, 0.86) 100%);
+}
+
 .member-hero--plain {
   background-image:
     radial-gradient(circle at 80% 14%, rgba(200, 69, 31, 0.24), transparent 55%),

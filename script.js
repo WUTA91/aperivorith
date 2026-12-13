@@ -1524,7 +1524,11 @@
       avatar: 'assets/members/fengqi.webp',
       avatarSet: 'assets/members/fengqi-96.webp 96w, assets/members/fengqi.webp 640w', w: 640, h: 640,
       bio: '臭指挥 AI 的中学生，对数码、网络有兴趣和较浅的研究，「無境」命名创意灵感提供者。',
-      detail: '负责团队的产品策划与应用方向，喜欢把零散的点子整理成可以执行的计划。'
+      detail: '负责团队的产品策划与应用方向，喜欢把零散的点子整理成可以执行的计划。',
+      note: 'assets/members/notes/fengqi-note.webp',
+      noteSet: 'assets/members/notes/fengqi-note-720.webp 720w, assets/members/notes/fengqi-note.webp 1080w',
+      noteDim: true,
+      noteCaption: '风起多意 / 视觉记录'
     },
     {
       num: '03', name: '。', group: 'PARTNER', role: '合作伙伴 / 工具箱开发者',
@@ -1616,7 +1620,7 @@
     if (modal.hidden) { lastFocused = document.activeElement; }
     modal.classList.remove('is-closing');
     currentProjectIndex = -1;
-    var heroClass = 'member-hero' + (member.note ? (member.noteLight ? ' member-hero--light' : '') : ' member-hero--plain');
+    var heroClass = 'member-hero' + (member.note ? (member.noteLight ? ' member-hero--light' : '') : ' member-hero--plain') + (member.noteDim ? ' member-hero--dim' : '');
     var heroStyle = '';
     var heroImg = member.note
       ? '<img class="member-hero__img" src="' + escapeHtml(member.note) + '" alt="" decoding="async">'
