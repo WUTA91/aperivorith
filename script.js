@@ -734,8 +734,9 @@
       en: 'FREQUENCY DECOMPOSITION / WEB TOOL',
       desc: '把声音摊开——频谱、鼓点与节拍，都在本机显形。零依赖、零网络请求，分析结果可导出 JSON 供后续使用。',
       notes: ['频谱、鼓点与节拍在同一页里对照，不来回切工具。', '零依赖、零网络请求，分析在本机完成。', '结果可导出 JSON，方便继续做可视化或二次处理。'],
-      link: '',
-      search: '频谱分解台 frequency decomposition 音频 鼓点 节拍'
+      link: 'https://pdfj.wujingcn.top',
+      linkLabel: '打开 频谱分解台 ↗',
+      search: '频谱分解台 frequency decomposition 音频 鼓点 节拍 pdfj.wujingcn.top'
     },
     {
       title: '明信片',
