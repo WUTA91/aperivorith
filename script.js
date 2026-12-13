@@ -688,8 +688,9 @@
       en: 'RADIO FORGE / TIMBRE COMPILER',
       desc: '把一首曲子拆成三十四层，再决定它该是什么声音。调好后可直接导入电台，或导出成 WAV、工程文件与 JS 源码。',
       notes: ['把音色拆成 34 层参数，逐层调整而不是套预设。', '调好的音色可以直接带回共鸣电台继续使用。', '支持导出 WAV、工程文件与 JS 源码，保留二次编辑的余地。'],
-      link: '',
-      search: '共鸣工坊 radio forge 音色 合成 编译 wav 工程文件'
+      link: 'https://mustudio.wujingcn.top',
+      linkLabel: '打开 共鸣工坊 ↗',
+      search: '共鸣工坊 radio forge 音色 合成 编译 wav 工程文件 mustudio.wujingcn.top'
     },
     {
       title: 'IP 探针',
