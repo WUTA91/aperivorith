@@ -1387,6 +1387,7 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
 .modal__facts dd { margin: 0; color: var(--ink); font-size: 13px; line-height: 1.7; }
 .modal__link { color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(200, 69, 31, 0.35); word-break: break-all; }
 .modal__link:hover { border-bottom-color: var(--accent); }
+.modal__sep { margin: 0 7px; color: var(--faint); }
 .modal__none { color: var(--faint); }
 .modal__notes { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
 .modal__notes-title { margin: 0 0 14px; color: var(--faint); font-size: 9px; letter-spacing: 0.18em; }

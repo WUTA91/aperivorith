@@ -662,9 +662,10 @@
       en: 'RADIO RESONANCE / WEB AUDIO PLAYER',
       desc: '为团队而做的独立播放器。五首原创曲目由浏览器实时合成，不需要下载音频；支持歌单、搜索、队列、本地导入与系统媒体控制。',
       notes: ['五首曲目由浏览器实时合成，播放器不依赖音频文件分发。', '歌单、搜索、队列与本地导入放在同一个界面里。', '播放器本身也是作品的一部分，视觉与听觉一起设计。'],
-      link: 'https://music.163.com/#/artist?id=127220629',
-      linkLabel: '在网易云音乐收听 ↗',
-      search: '共鸣电台 radio resonance web audio 音乐 播放器 频谱 网易云'
+      link: 'https://music.wujingcn.top',
+      linkLabel: '打开 共鸣电台 ↗',
+      linkMore: [{ href: 'https://music.163.com/#/artist?id=127220629', label: '网易云音乐 ↗' }],
+      search: '共鸣电台 radio resonance web audio 音乐 播放器 频谱 网易云 music.wujingcn.top'
     },
     {
       title: 'Airplane 专注',
@@ -709,8 +710,9 @@
       en: 'L-MINI TOOLS / WEB TOOLBOX',
       desc: '把常用工具收进一页。深色模式、移动端适配与一键复制开箱即用，页面内容由团队持续维护。',
       notes: ['把高频小工具收进同一页，减少收藏夹里的来回跳转。', '深色模式、移动端适配与一键复制是基础能力。', '页面内容持续维护，新工具按实际使用频率加入。'],
-      link: '',
-      search: 'l-mini tools 工具 导航 深色 复制'
+      link: 'https://ltool.pages.dev',
+      linkLabel: '打开 L-Mini Tools ↗',
+      search: 'l-mini tools 工具 导航 深色 复制 ltool.pages.dev'
     },
     {
       title: '音乐制作知识库',
@@ -742,8 +744,9 @@
       en: 'POSTCARD / WEB PAGE',
       desc: '选一张照片，写几句话，寄给自己。5 套纸张主题，Canvas 导出 1200×800 的正反面图片。',
       notes: ['5 套纸张主题，先看纸，再决定照片和字。', '正反面一起导出 1200×800 图片，不需要另开设计软件。', '从选图到导出都在浏览器里完成。'],
-      link: '',
-      search: '明信片 postcard 图片 导出 canvas 纸张'
+      link: 'https://card.wujingcn.top',
+      linkLabel: '打开 明信片 ↗',
+      search: '明信片 postcard 图片 导出 canvas 纸张 card.wujingcn.top'
     }
   ];
 
@@ -997,6 +1000,14 @@
       ? '<a class="modal__link" href="' + escapeHtml(project.link) + '" target="_blank" rel="noopener noreferrer">' +
         escapeHtml(project.linkLabel || project.link) + '</a>'
       : '<span class="modal__none">暂未公开</span>';
+    // 一个项目可能有多个入口（自有站点 + 外部平台），后续的用斜线接在同一格
+    if (project.linkMore && project.linkMore.length) {
+      link += project.linkMore.map(function (extra) {
+        return '<span class="modal__sep" aria-hidden="true">/</span>' +
+          '<a class="modal__link" href="' + escapeHtml(extra.href) + '" target="_blank" rel="noopener noreferrer">' +
+          escapeHtml(extra.label || extra.href) + '</a>';
+      }).join('');
+    }
     var notes = '';
     if (project.notes && project.notes.length) {
       notes = '<div class="modal__notes">' +
