@@ -1263,6 +1263,8 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
   transition: color 0.3s ease;
 }
 .work:hover .work__title { color: var(--accent); }
+/* 名字本身是 emoji 时，字形比汉字小一圈，单独放大一档 */
+.work__title--emoji { font-size: clamp(20px, 1.7vw, 26px); line-height: 1.2; }
 .work__arrow {
   justify-self: end;
   color: var(--faint);
@@ -1767,6 +1769,7 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
 .member-hero__body { min-width: 0; padding-right: 96px; color: #f4f1ea; }
 .member-hero .modal__kicker { margin: 0 0 6px; color: rgba(244, 241, 234, 0.58); }
 .member-hero h3 { margin: 0 0 4px; color: #f4f1ea; font-size: clamp(24px, 2.6vw, 34px); }
+.member-hero h3.is-emoji { font-size: clamp(32px, 3.2vw, 44px); line-height: 1.05; }
 .member-hero .modal__en { margin: 0; color: rgba(244, 241, 234, 0.46); }
 .member-hero__credit {
   position: absolute;

@@ -1640,6 +1640,18 @@
       bio: '优秀的合作伙伴。',
       detail: '在团队需要的时候提供支持，是那种可以放心把事情交给他的人。',
       note: 'assets/members/notes/damon-note.webp', noteCaption: 'Damon / 视觉记录', noteSmall: true, notePlain: true, noteLight: true
+    },
+    {
+      num: '08', name: '🈚️', emoji: true, group: 'MEMBER', role: '成员 / 视觉与内容',
+      joined: '2026', based: '中国', focus: '视觉 / 内容',
+      avatar: 'assets/members/wu.webp',
+      avatarSet: 'assets/members/wu-96.webp 96w, assets/members/wu.webp 640w', w: 640, h: 640,
+      bio: '团队新成员，习惯用线条和表情包说话。',
+      detail: '参与团队的视觉与内容制作。',
+      note: 'assets/members/notes/wu-note.webp',
+      noteSet: 'assets/members/notes/wu-note-720.webp 720w, assets/members/notes/wu-note.webp 1600w',
+      noteDim: true,
+      noteCaption: '校园 / 2026'
     }
   ];
 
@@ -1663,7 +1675,7 @@
       '</div>' +
       '<div class="work__body">' +
         '<span class="work__num">' + member.num + '</span>' +
-        '<h3 class="work__title">' + escapeHtml(member.name) + '</h3>' +
+        '<h3 class="work__title' + (member.emoji ? ' work__title--emoji' : '') + '">' + escapeHtml(member.name) + '</h3>' +
         '<span class="work__arrow" aria-hidden="true">↗</span>' +
         '<span class="work__meta">' + escapeHtml(member.role) + '</span>' +
       '</div>' +
@@ -1693,7 +1705,7 @@
         '" height="' + member.h + '" alt="' + escapeHtml(member.name) + ' 的头像"></span>' +
       '<div class="member-hero__body">' +
         '<p class="modal__kicker">' + escapeHtml(member.role) + '</p>' +
-        '<h3>' + escapeHtml(member.name) + '</h3>' +
+        '<h3' + (member.emoji ? ' class="is-emoji"' : '') + '>' + escapeHtml(member.name) + '</h3>' +
         '<p class="modal__en mono">WUJING / MEMBER ' + member.num + '</p>' +
       '</div>' +
       (member.note && member.noteCaption
@@ -1707,7 +1719,7 @@
         '<div><dt>加入</dt><dd>' + escapeHtml(member.joined) + '</dd></div>' +
         '<div><dt>所在地</dt><dd>' + escapeHtml(member.based) + '</dd></div>' +
         '<div><dt>侧重</dt><dd>' + escapeHtml(member.focus) + '</dd></div>' +
-        '<div><dt>身份</dt><dd>' + escapeHtml(member.group === 'FOUNDER' ? '创始人' : (member.group === 'MEDIA' ? '内容宣发' : '合作伙伴')) + '</dd></div>' +
+        '<div><dt>身份</dt><dd>' + escapeHtml(member.group === 'FOUNDER' ? '创始人' : (member.group === 'MEDIA' ? '内容宣发' : (member.group === 'MEMBER' ? '成员' : '合作伙伴'))) + '</dd></div>' +
         (member.mail ? '<div><dt>联系</dt><dd><a class="modal__link" href="mailto:' + escapeHtml(member.mail) + '">' + escapeHtml(member.mail) + '</a></dd></div>' : '') +
       '</dl>';
     modal.hidden = false;
