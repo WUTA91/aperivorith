@@ -413,6 +413,103 @@
   }
 
   /* ============================================================
+     MAGNET — 弹力磁吸（夏夏动效库 29-button-magnet 的 DOM 版）
+     指针进入按钮外缘 MAG_RADIUS 以内时，按钮朝指针轻轻偏过去，
+     离开后衰减回位。只写 translate 属性，不碰元素自身的 transform。
+     ============================================================ */
+
+  var magnetEls = Array.prototype.slice.call(document.querySelectorAll('[data-magnet]'));
+  if (finePointer && !reduceMotion && magnetEls.length) {
+    var MAG_RADIUS = 84;
+    var MAG_PULL = 0.34;
+    var MAG_MAX = 10;
+    var magState = magnetEls.map(function (el) { return { el: el, x: 0, y: 0, tx: 0, ty: 0 }; });
+    var magFrame = 0, magX = -1e4, magY = -1e4, magActive = false;
+
+    var magTick = function () {
+      magFrame = 0;
+      var busy = false, i, s, r, cx, cy, dx, dy, ox, oy, d, f;
+      // 先读完所有矩形，再统一写样式，避免读写交错
+      for (i = 0; i < magState.length; i++) {
+        s = magState[i];
+        r = magActive ? s.el.getBoundingClientRect() : null;
+        if (r && r.width > 0) {
+          cx = r.left + r.width / 2; cy = r.top + r.height / 2;
+          dx = magX - cx; dy = magY - cy;
+          ox = Math.max(0, Math.abs(dx) - r.width / 2);
+          oy = Math.max(0, Math.abs(dy) - r.height / 2);
+          d = Math.sqrt(ox * ox + oy * oy);
+          f = d >= MAG_RADIUS ? 0 : (1 - d / MAG_RADIUS);
+          f = f * f * (3 - 2 * f);
+          s.tx = clamp(dx * MAG_PULL, -MAG_MAX, MAG_MAX) * f;
+          s.ty = clamp(dy * MAG_PULL, -MAG_MAX, MAG_MAX) * f;
+        } else {
+          s.tx = 0; s.ty = 0;
+        }
+      }
+      for (i = 0; i < magState.length; i++) {
+        s = magState[i];
+        s.x += (s.tx - s.x) * 0.22;
+        s.y += (s.ty - s.y) * 0.22;
+        if (Math.abs(s.tx - s.x) < 0.08 && Math.abs(s.ty - s.y) < 0.08) { s.x = s.tx; s.y = s.ty; }
+        if (s.x !== 0 || s.y !== 0 || s.tx !== 0 || s.ty !== 0) {
+          s.el.style.translate = s.x.toFixed(2) + 'px ' + s.y.toFixed(2) + 'px';
+          busy = true;
+        } else if (s.el.style.translate) {
+          s.el.style.translate = '';
+        }
+      }
+      if (busy) { magFrame = raf(magTick); }
+    };
+    var magKick = function () { if (!magFrame) { magFrame = raf(magTick); } };
+
+    window.addEventListener('pointermove', function (event) {
+      if (event.pointerType === 'touch') { return; }
+      magX = event.clientX; magY = event.clientY;
+      magActive = true;
+      magKick();
+    }, { passive: true });
+    var magRest = function () { magActive = false; magKick(); };
+    window.addEventListener('pointerleave', magRest);
+    window.addEventListener('blur', magRest);
+    window.addEventListener('scroll', function () { if (magActive) { magKick(); } }, { passive: true });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { magRest(); } });
+  }
+
+  /* ============================================================
+     FOOTER GLOW — 页脚黑框的指针触点高光（浮光小样）
+     指针在页脚里移动时，把相对页脚左上角的坐标写进 --gx / --gy，
+     由 .sitefoot::before 的 radial-gradient 铺一层琥珀高光；
+     离开、失焦或切后台就熄掉。滚动时用最后一次指针坐标重算。
+     ============================================================ */
+
+  var footGlow = document.querySelector('.sitefoot');
+  if (footGlow && finePointer && !reduceMotion) {
+    var fgFrame = 0, fgX = 0, fgY = 0, fgOn = false;
+    var fgPaint = function () {
+      fgFrame = 0;
+      var r = footGlow.getBoundingClientRect();
+      footGlow.style.setProperty('--gx', (fgX - r.left).toFixed(0) + 'px');
+      footGlow.style.setProperty('--gy', (fgY - r.top).toFixed(0) + 'px');
+    };
+    var fgKick = function () { if (!fgFrame) { fgFrame = raf(fgPaint); } };
+
+    footGlow.addEventListener('pointermove', function (event) {
+      if (event.pointerType === 'touch') { return; }
+      fgX = event.clientX; fgY = event.clientY;
+      if (!fgOn) { fgOn = true; footGlow.classList.add('is-lit'); }
+      fgKick();
+    }, { passive: true });
+
+    var fgOff = function () { fgOn = false; footGlow.classList.remove('is-lit'); };
+    footGlow.addEventListener('pointerleave', fgOff);
+    window.addEventListener('blur', fgOff);
+    window.addEventListener('scroll', function () { if (fgOn) { fgKick(); } }, { passive: true });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { fgOff(); } });
+  }
+
+
+  /* ============================================================
      REVEALS
      ============================================================ */
 
@@ -538,6 +635,7 @@
 
   var counters = Array.prototype.slice.call(document.querySelectorAll('[data-count]'));
   function runCounter(el) {
+    if (window.__wjRoll && window.__wjRoll(el)) { return; }
     var target = parseInt(el.getAttribute('data-count'), 10) || 0;
     if (reduceMotion) { el.textContent = String(target); return; }
     var started = 0;

@@ -656,7 +656,7 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
   border-radius: var(--r-media);
   aspect-ratio: 16 / 10;
   background: var(--paper-2);
-  transition: transform 0.25s ease-out;
+  transition: transform 0.25s ease-out, translate 0.6s var(--ease), box-shadow 0.6s var(--ease);
   transform-style: preserve-3d;
 }
 .feature__media img {
@@ -669,7 +669,7 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
 }
 .feature:hover .feature__media img { scale: 1.12; filter: brightness(1.03); }
 .feature__hint {
-  position: absolute; left: 20px; bottom: 18px;
+  position: absolute; left: 30px; bottom: 26px;
   padding: 8px 14px;
   border-radius: 999px;
   background: rgba(247, 245, 242, 0.92);
@@ -681,6 +681,61 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
   backdrop-filter: blur(6px);
 }
 .feature:hover .feature__hint { opacity: 1; transform: none; }
+
+/* 精选项目封面 · 悬停 HUD（四角准星 + 橙色扫描线 + 封面上浮）
+   机制参考夏夏动效库 23-card-tech，按纸墨版重写为纯 CSS：
+   - 封面上浮走 translate 属性，与 JS 的 3D 倾斜（内联 transform）互不覆盖
+   - 准星用 mix-blend-mode: difference 反白，亮封面（共鸣电台）自动变深、暗封面保持白
+   - 准星内缩 16px；「打开详情」胶囊改为 left 30 / bottom 26，嵌在框内留出呼吸位，不压线 */
+
+.feature:hover .feature__media,
+.feature:focus-visible .feature__media {
+  translate: 0 -6px;
+  box-shadow: 0 30px 56px -34px rgba(22, 21, 15, 0.45);
+}
+
+/* 透明度只能放在子元素上：父层一旦有 opacity < 1 就会自成组，反白就失效了 */
+.feature__hud {
+  position: absolute; inset: 0;
+  pointer-events: none;
+}
+.feature__hud i {
+  position: absolute;
+  width: 22px; height: 22px;
+  border: 0 solid #fff;
+  border-radius: 6px;
+  opacity: 0;
+  scale: 0.72;
+  mix-blend-mode: difference;
+  transition: scale 0.55s var(--ease), opacity 0.45s var(--ease);
+}
+.feature__hud i:nth-of-type(1) { left: 16px; top: 16px; border-top-width: 2px; border-left-width: 2px; }
+.feature__hud i:nth-of-type(2) { right: 16px; top: 16px; border-top-width: 2px; border-right-width: 2px; }
+.feature__hud i:nth-of-type(3) { left: 16px; bottom: 16px; border-bottom-width: 2px; border-left-width: 2px; }
+.feature__hud i:nth-of-type(4) { right: 16px; bottom: 16px; border-bottom-width: 2px; border-right-width: 2px; }
+
+.feature__hud b {
+  position: absolute; left: 16px; right: 16px; top: 9%;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(200, 69, 31, 0) 0%, rgba(200, 69, 31, 0.9) 14%, #e2603a 50%, rgba(200, 69, 31, 0.9) 86%, rgba(200, 69, 31, 0) 100%);
+  box-shadow: 0 0 14px 1px rgba(200, 69, 31, 0.55), 0 -16px 24px rgba(200, 69, 31, 0.16);
+  opacity: 0;
+  transition: opacity 0.45s var(--ease);
+}
+
+.feature:hover .feature__hud i,
+.feature:focus-visible .feature__hud i { opacity: 0.86; scale: 1; }
+.feature:hover .feature__hud b,
+.feature:focus-visible .feature__hud b {
+  opacity: 1;
+  animation: featureScan 3.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
+}
+
+@keyframes featureScan {
+  from { top: 9%; }
+  to { top: 91%; }
+}
 
 .feature__body { display: flex; flex-direction: column; gap: 14px; }
 .feature__num { color: var(--faint); }
@@ -1088,6 +1143,80 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
 }
 .sitefoot__legal a { color: rgba(244,241,234,0.64); text-decoration: none; border-bottom: 1px solid rgba(244,241,234,0.24); }
 .sitefoot__legal a:hover { color: #fff; }
+
+/* ---- 页脚黑框 · 浮光 ----
+   机制参考夏夏动效库 32-afterglow：底缘背光 + 指针触点高光。
+   只借机制，不搬它的 Web Components / WebGL；强度压到余烬级。
+   光色取琥珀 gold，与站点橙 --accent 同族，走 --glow-* 变量。 */
+
+.sitefoot {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  /* 琥珀 gold：core / mid 触点高光，rim-a / rim-b 底缘余烬，line / deep 亮线，halo 光晕 */
+  --glow-core: 255, 150, 84;
+  --glow-mid: 255, 130, 60;
+  --glow-rim-a: 226, 96, 58;
+  --glow-rim-b: 200, 69, 31;
+  --glow-line: 255, 156, 92;
+  --glow-deep: 255, 120, 50;
+  --glow-halo: 255, 130, 60;
+}
+
+/* 1) 常驻：底缘透出的一缕余烬光 */
+.sitefoot::after {
+  content: "";
+  position: absolute; left: 0; right: 0; bottom: -1px; height: 190px;
+  z-index: 0; pointer-events: none;
+  background: radial-gradient(46% 120% at 50% 100%, rgba(var(--glow-rim-a), 0.2), rgba(var(--glow-rim-b), 0.06) 44%, rgba(var(--glow-rim-b), 0) 74%);
+}
+
+/* 2) 指针触点高光：JS 写 --gx / --gy（相对页脚左上角的 px） */
+.sitefoot::before {
+  content: "";
+  position: absolute; inset: 0;
+  z-index: 0; pointer-events: none;
+  background: radial-gradient(320px circle at var(--gx, 50%) var(--gy, 50%),
+    rgba(var(--glow-core), 0.11) 0%, rgba(var(--glow-mid), 0.045) 36%, rgba(var(--glow-mid), 0) 66%);
+  opacity: 0;
+  transition: opacity 0.55s ease;
+}
+.sitefoot.is-lit::before { opacity: 1; }
+.sitefoot > * { position: relative; z-index: 1; }
+
+/* 3) 底缘背光：目录 / 联络的文字链接，悬停时脚下亮起一线并向上散开 */
+.sitefoot__col a:not(.sitefoot__social) {
+  position: relative;
+  align-self: flex-start;
+}
+.sitefoot__col a:not(.sitefoot__social)::after {
+  content: "";
+  position: absolute; left: 0; right: 0; bottom: -5px; height: 1px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(var(--glow-line), 0.95), rgba(var(--glow-deep), 0.28) 72%, rgba(var(--glow-deep), 0));
+  box-shadow: 0 0 10px rgba(var(--glow-halo), 0.55);
+  transform: scaleX(0); transform-origin: left center;
+  transition: transform 0.45s var(--ease);
+}
+.sitefoot__col a:not(.sitefoot__social):hover::after,
+.sitefoot__col a:not(.sitefoot__social):focus-visible::after { transform: scaleX(1); }
+.sitefoot__col a:not(.sitefoot__social):hover,
+.sitefoot__col a:not(.sitefoot__social):focus-visible { text-shadow: 0 0 16px rgba(var(--glow-core), 0.45); }
+
+/* 4) 底缘背光：黑框里的常见问题行，悬停或展开时下边线亮起 */
+.sitefoot__faq .faq-item { position: relative; }
+.sitefoot__faq .faq-item::after {
+  content: "";
+  position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+  background: linear-gradient(90deg, rgba(var(--glow-core), 0), rgba(var(--glow-line), 0.85) 16%, rgba(var(--glow-line), 0.85) 56%, rgba(var(--glow-core), 0) 100%);
+  box-shadow: 0 0 12px rgba(var(--glow-halo), 0.4);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+.sitefoot__faq .faq-item:hover::after,
+.sitefoot__faq .faq-item[open]::after { opacity: 1; }
+.sitefoot__faq .faq-item summary:hover { text-shadow: 0 0 16px rgba(var(--glow-core), 0.35); }
 
 /* ============================================================
    FOCUS
