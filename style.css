@@ -1054,6 +1054,14 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
   gap: clamp(24px, 4vw, 60px);
 }
 .sitefoot__logo { display: block; width: 136px; height: auto; }
+.sitefoot__marks { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; row-gap: 14px; }
+.sitefoot__marks .sitefoot__logo { flex: none; }
+.sitefoot__ally-div { flex: none; width: 1px; height: 32px; background: rgba(244,241,234,.18); }
+.sitefoot__ally { display: block; width: auto; height: 64px; flex: none; }
+@media (max-width: 1120px) and (min-width: 941px), (max-width: 480px) {
+  .sitefoot__marks { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .sitefoot__ally-div { width: 40px; height: 1px; }
+}
 .sitefoot__line { margin: 20px 0 0; max-width: 360px; color: rgba(244,241,234,0.56); font-size: 12px; line-height: 1.95; }
 .sitefoot__col { display: flex; flex-direction: column; gap: 12px; font-size: 13px; }
 .sitefoot__label { margin-bottom: 4px; color: rgba(244,241,234,0.4); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; }
