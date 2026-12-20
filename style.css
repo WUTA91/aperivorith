@@ -17,7 +17,7 @@
   --ink: #16150f;
   --ink-2: #3b3931;
   --muted: rgba(22, 21, 15, 0.56);
-  --faint: rgba(22, 21, 15, 0.3);
+  --faint: rgba(22, 21, 15, 0.46);  /* v67：0.3 在纸底上只有 1.95:1，抬到 0.46（约 3.0:1）让 8–10px 元信息读得清 */
   --line: rgba(22, 21, 15, 0.13);
   --accent: #c8451f;
   --font: "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
@@ -1056,10 +1056,10 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
 }
 .sitefoot__line { margin: 20px 0 0; max-width: 360px; color: rgba(244,241,234,0.56); font-size: 12px; line-height: 1.95; }
 .sitefoot__col { display: flex; flex-direction: column; gap: 12px; font-size: 13px; }
-.sitefoot__label { margin-bottom: 4px; color: rgba(244,241,234,0.4); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; }
+.sitefoot__label { margin-bottom: 4px; color: rgba(244,241,234,0.46); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; }
 .sitefoot__col a { color: rgba(244,241,234,0.78); text-decoration: none; transition: color 0.2s ease; }
 .sitefoot__col a:hover { color: #fff; }
-.sitefoot__plain { color: rgba(244,241,234,0.4); }
+.sitefoot__plain { color: rgba(244,241,234,0.46); }
 .sitefoot__socials {
   display: flex;
   flex-wrap: wrap;
@@ -1124,10 +1124,10 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
   border-bottom-color: rgba(244,241,234,0.14);
 }
 .sitefoot__faq .sec-title { color: #f4f1ea; font-size: clamp(19px, 1.6vw, 24px); }
-.sitefoot__faq .sec-side { color: rgba(244,241,234,0.34); }
+.sitefoot__faq .sec-side { color: rgba(244,241,234,0.42); }
 .sitefoot__faq .faq-item { padding: 18px 0 20px; border-bottom-color: rgba(244,241,234,0.13); }
 .sitefoot__faq .faq-item summary { color: rgba(244,241,234,0.92); }
-.sitefoot__faq .faq-item summary::after { color: rgba(244,241,234,0.38); }
+.sitefoot__faq .faq-item summary::after { color: rgba(244,241,234,0.46); }
 .sitefoot__faq .faq-item[open] summary::after { color: rgba(244,241,234,0.62); }
 .sitefoot__faq .faq-item p { color: rgba(244,241,234,0.62); font-size: 12.5px; line-height: 1.9; }
 .sitefoot__faq .faq-item p a { color: #f4f1ea; }
@@ -1273,23 +1273,35 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
   padding-top: 26px;
   border-top: 1px solid var(--line);
 }
-.tabs { display: flex; align-items: center; gap: clamp(18px, 2.6vw, 36px); overflow-x: auto; }
+/* v66：分段筛选（机制取自 note 10 soft-tone 的「槽体压入 / 选中隆起」，改成纸墨色板） */
+.tabs {
+  display: inline-flex; align-items: center; gap: 2px;
+  max-width: 100%;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  background: var(--paper-2);
+  box-shadow: inset 0 1px 3px rgba(22, 21, 15, 0.10), inset 0 -1px 0 rgba(255, 255, 255, 0.55);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.tabs::-webkit-scrollbar { display: none; }
 .tab {
   position: relative;
-  padding: 13px 0 11px;
-  border: 0; background: transparent;
+  flex: none;
+  padding: 9px 16px;
+  border: 0; border-radius: var(--r-pill);
+  background: transparent;
   color: var(--muted); font-size: 13px; white-space: nowrap; cursor: pointer;
-  transition: color 0.25s ease;
+  transition: color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease, transform 0.18s var(--ease);
 }
 .tab:hover { color: var(--ink); }
-.tab.is-active { color: var(--ink); }
-.tab::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0;
-  height: 1px; background: var(--ink);
-  transform: scaleX(0); transform-origin: left center;
-  transition: transform 0.45s var(--ease);
+.tab.is-active {
+  color: var(--ink);
+  background: linear-gradient(180deg, #fefdfb, #f3efe8);
+  box-shadow: 0 1px 1px rgba(22, 21, 15, 0.16), 0 3px 8px rgba(22, 21, 15, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  animation: segSeat 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.tab.is-active::after { transform: scaleX(1); }
 .tab__count { margin-left: 7px; font-size: 10px; color: var(--faint); }
 
 .search { position: relative; width: min(300px, 100%); }
@@ -1301,9 +1313,9 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
   background: transparent; color: var(--ink);
   font-size: 13px;
   outline: none;
-  transition: border-color 0.3s ease;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
-.search__input:focus { border-bottom-color: var(--ink); }
+.search__input:focus { border-bottom-color: var(--ink); box-shadow: 0 1px 0 0 var(--ink); }
 .search__input::placeholder { color: var(--faint); }
 .search__btn {
   position: absolute; top: 0; right: 0; width: 38px; height: 40px;
@@ -1336,19 +1348,43 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
   transition: color 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
 }
 .subtab:hover { color: var(--ink); border-color: var(--line-hover); }
-.subtab.is-active { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+.subtab.is-active {
+  color: var(--paper); background: var(--ink); border-color: var(--ink);
+  animation: segSeat 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
 
 .listbar { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-top: 30px; padding-bottom: 8px; }
 .listbar__count { color: var(--faint); }
-.sort { display: flex; gap: 22px; }
+/* v66：排序沿用同一套分段语汇 */
+.sort {
+  display: inline-flex; align-items: center; gap: 2px;
+  padding: 3px;
+  border-radius: var(--r-pill);
+  background: var(--paper-2);
+  box-shadow: inset 0 1px 3px rgba(22, 21, 15, 0.09), inset 0 -1px 0 rgba(255, 255, 255, 0.5);
+}
 .sort button {
-  padding: 10px 4px; margin: -10px -4px;
-  border: 0; background: transparent;
-  color: var(--faint); font-size: 12px; cursor: pointer;
-  transition: color 0.25s ease;
+  padding: 7px 13px; margin: 0;
+  border: 0; border-radius: var(--r-pill); background: transparent;
+  color: var(--muted); font-size: 12px; cursor: pointer;
+  transition: color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease, transform 0.18s var(--ease);
 }
 .sort button:hover { color: var(--ink); }
-.sort button.is-active { color: var(--ink); }
+.sort button.is-active {
+  color: var(--ink);
+  background: linear-gradient(180deg, #fefdfb, #f3efe8);
+  box-shadow: 0 1px 1px rgba(22, 21, 15, 0.16), 0 3px 8px rgba(22, 21, 15, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  animation: segSeat 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* v66：选中态落位时约 2% 的越界回弹（overshoot 曲线取自 note 10 frosted-switch，压到克制幅度） */
+/* 分段槽体内部给焦点环留出空间，避免被滚动容器裁掉 */
+.tab:focus-visible, .sort button:focus-visible { outline-offset: 1px; }
+@keyframes segSeat {
+  0% { transform: scale(0.94); }
+  58% { transform: scale(1.018); }
+  80% { transform: scale(0.996); }
+  100% { transform: scale(1); }
+}
 
 .grid {
   display: grid;
@@ -1485,12 +1521,18 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
   background: var(--paper);
   border-radius: var(--r-surface);
   box-shadow: var(--sh-modal);
-  animation: panelIn 0.55s var(--ease) both;
+  animation: panelIn 0.66s var(--ease) both;
   overscroll-behavior: contain;
 }
 .modal__panel:focus, .modal__panel:focus-visible { outline: none; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes panelIn { from { opacity: 0; transform: translate3d(0, 26px, 0) scale(0.97); } to { opacity: 1; transform: none; } }
+/* v66：弹层入场带一次轻微越界（+0.7% / -4px）再落位，取自 note 10 的 overshoot 曲线 */
+@keyframes panelIn {
+  0% { opacity: 0; transform: translate3d(0, 26px, 0) scale(0.97); }
+  64% { opacity: 1; transform: translate3d(0, -4px, 0) scale(1.007); }
+  84% { transform: translate3d(0, 1px, 0) scale(0.9985); }
+  100% { opacity: 1; transform: none; }
+}
 .modal.is-closing .modal__backdrop { animation: fadeOut 0.22s ease both; }
 .modal.is-closing .modal__panel { animation: panelOut 0.22s var(--ease) both; }
 @keyframes fadeOut { to { opacity: 0; } }
@@ -2028,22 +2070,30 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
 .copy-mail:hover { color: var(--ink); border-color: var(--ink-2); }
 .copy-mail.is-done { color: var(--paper); background: var(--ink); border-color: var(--ink); }
 
+/* v67：联系页「留个反馈 / 提交举报」并入 v66 的纸墨分段槽语汇（与作品页筛选、排序同一套） */
 .contact__switch {
-  display: inline-flex; gap: 4px;
+  display: inline-flex; align-items: center; gap: 2px;
   padding: 4px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--paper-2);
+  box-shadow: inset 0 1px 3px rgba(22, 21, 15, 0.10), inset 0 -1px 0 rgba(255, 255, 255, 0.55);
   margin-bottom: 34px;
 }
 .contact__tab {
   padding: 12px 20px;
-  border: 0; border-radius: 999px;
+  border: 0; border-radius: var(--r-pill);
   background: transparent; color: var(--muted);
   font-size: 12px; cursor: pointer;
-  transition: color 0.3s ease, background-color 0.3s ease;
+  transition: color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease, transform 0.18s var(--ease);
 }
 .contact__tab:hover { color: var(--ink); }
-.contact__tab.is-active { color: var(--paper); background: var(--ink); }
+.contact__tab.is-active {
+  color: var(--ink);
+  background: linear-gradient(180deg, #fefdfb, #f3efe8);
+  box-shadow: 0 1px 1px rgba(22, 21, 15, 0.16), 0 3px 8px rgba(22, 21, 15, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  animation: segSeat 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
 
 .contact__form { display: flex; flex-direction: column; gap: 26px; }
 .contact__form[hidden] { display: none; }
@@ -2060,10 +2110,11 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
   color: var(--ink);
   font-size: 15px;
   outline: none;
-  transition: border-color 0.3s ease;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 .field textarea { padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r-field); resize: vertical; min-height: 130px; line-height: 1.8; background: rgba(255,255,255,0.5); }
-.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--ink); }
+.field input:focus, .field select:focus { border-color: var(--ink); box-shadow: 0 1px 0 0 var(--ink); }
+.field textarea:focus { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(22, 21, 15, 0.06); }
 .field input::placeholder, .field textarea::placeholder { color: var(--faint); }
 .field select { appearance: none; padding-right: 22px; cursor: pointer; }
 .field__control::after {
@@ -2086,7 +2137,8 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
   border: 1px solid var(--ink); border-radius: 999px;
   background: var(--ink); color: var(--paper);
   font-size: 14px; cursor: pointer;
-  transition: background-color 0.35s ease, color 0.35s ease, transform 0.35s var(--ease);
+  box-shadow: 0 2px 0 rgba(22, 21, 15, 0.24);
+  transition: background-color 0.35s ease, color 0.35s ease, transform 0.16s var(--ease), box-shadow 0.16s var(--ease);
 }
 .submit span { transition: transform 0.4s var(--ease); }
 .submit:hover { background: transparent; color: var(--ink); }
@@ -2718,12 +2770,12 @@ body.page-inner > .sitefoot { flex: 0 0 auto; }
 @media (max-width: 360px) {
   .page-meta__row { flex-direction: column; align-items: flex-start; gap: 6px; }
   .legal__toc { grid-template-columns: 1fr; }
-  .tabs { gap: 12px; }
+  .tabs { gap: 2px; }
   .tab { font-size: 12px; }
   .tab__count { margin-left: 5px; }
   .listbar { flex-direction: column; align-items: flex-start; gap: 12px; }
   .listbar__count { white-space: nowrap; }
-  .sort { gap: 18px; }
+  .sort { gap: 2px; }
   .sort button { font-size: 11px; white-space: nowrap; }
 }
 
@@ -3099,6 +3151,25 @@ a, button, [role="button"], .tab, .sort button, input, select, textarea, label {
 }
 
 /* 触屏：按下的一瞬给一点形变，松手回弹，像实体按键 */
+/* v66：主要按钮的按下行程（机制取自 note 10 keycap-calculator 的键帽行程，6px→5px 压到 2px） */
+@media (hover: hover) {
+  .big-link, .search__btn, .search__clear {
+    transition: transform 0.16s var(--ease), color 0.25s ease;
+  }
+  .contact__tab {
+    transition: transform 0.16s var(--ease), color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .copy-mail {
+    transition: transform 0.16s var(--ease), color 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+  }
+  .big-link:active, .search__btn:active, .search__clear:active,
+  .submit:active, .contact__tab:active, .copy-mail:active {
+    transform: translateY(2px);
+  }
+  .submit:hover { box-shadow: 0 2px 0 rgba(22, 21, 15, 0.18); }
+  .submit:active { box-shadow: 0 0 0 rgba(22, 21, 15, 0.24); }
+}
+
 @media (hover: none) and (pointer: coarse) {
   .work, .member, .team-card, .note-card { transition: transform 0.18s var(--ease); }
   .work:active, .member:active, .team-card:active, .note-card:active { transform: scale(0.984); }
@@ -3137,8 +3208,8 @@ a, button, [role="button"], .tab, .sort button, input, select, textarea, label {
   /* 可点元素统一到 44×44 */
   .copy-mail { padding: 16px 15px; margin: -7px -2px; }
   .contact__tab { min-height: 44px; padding: 13px 20px; }
-  .tab { padding: 16px 0 13px; }
-  .sort button { padding: 15px 6px; margin: -15px -6px; }
+  .tab { padding: 15px 14px 14px; }
+  .sort button { padding: 15px 11px; margin: 0; }
   .big-mail { padding: 13px 0; margin: -13px 0; }
   .legal__toc a { padding: 10px 0; }
   .sitefoot__col a { padding: 9px 0; }
@@ -3183,4 +3254,13 @@ a, button, [role="button"], .tab, .sort button, input, select, textarea, label {
 /* 2K / 27 寸以上：容器放到 1400，左右不再各空 400px */
 @media (min-width: 1700px) {
   :root { --wrap: 1400px; }
+}
+
+/* v66：≤360px 的 620px 触屏规则在文件更后面，这里放在末尾把分段槽压紧，让四个分组一行放得下 */
+@media (max-width: 360px) {
+  .tabs { gap: 2px; padding: 3px; }
+  .tab { font-size: 12px; padding: 12px 8px; }
+  .tab__count { margin-left: 4px; font-size: 9px; }
+  .sort { gap: 2px; padding: 3px; }
+  .sort button { font-size: 11px; white-space: nowrap; padding: 13px 10px; }
 }

@@ -4,12 +4,36 @@
   // Reveal-on-scroll only applies when JS is alive; otherwise content stays visible.
   document.documentElement.classList.add('js');
 
+  // v67：返回上一页时恢复离开前的滚动位置；新开页面仍从顶部开始。
+  // 恢复动作放在脚本末尾（作品网格、成员卡都渲染完之后），否则页面高度不够会被浏览器截断到 0。
   if ('scrollRestoration' in history) { history.scrollRestoration = 'manual'; }
   var rootEl = document.documentElement;
+  var scrollKey = 'wujing-scroll:' + window.location.pathname + window.location.search;
+  var navEntry = null;
+  try { navEntry = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null; } catch (error) { navEntry = null; }
+  var isBackForward = !!(navEntry && navEntry.type === 'back_forward');
+  var savedScroll = 0;
+  if (isBackForward) {
+    try { savedScroll = Math.max(0, Number(sessionStorage.getItem(scrollKey)) || 0); } catch (error) { savedScroll = 0; }
+  }
   var previousBehavior = rootEl.style.scrollBehavior;
   rootEl.style.scrollBehavior = 'auto';
-  window.scrollTo(0, 0);
+  window.scrollTo(0, isBackForward ? savedScroll : 0);
   rootEl.style.scrollBehavior = previousBehavior;
+
+  var scrollSaveTimer = 0;
+  var saveScroll = function () {
+    scrollSaveTimer = 0;
+    try { sessionStorage.setItem(scrollKey, String(Math.round(window.scrollY || 0))); } catch (error) { /* ignore */ }
+  };
+  window.addEventListener('scroll', function () {
+    if (scrollSaveTimer) { return; }
+    scrollSaveTimer = window.setTimeout(saveScroll, 160);
+  }, { passive: true });
+  window.addEventListener('pagehide', function () {
+    if (scrollSaveTimer) { window.clearTimeout(scrollSaveTimer); scrollSaveTimer = 0; }
+    try { sessionStorage.setItem(scrollKey, String(Math.round(window.scrollY || 0))); } catch (error) { /* ignore */ }
+  });
 
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -745,7 +769,8 @@
       title: '音频工作台',
       group: 'app', sub: '音频处理', form: '桌面软件',
       date: '2026-11-29', hot: 95, year: '2026',
-      image: 'assets/covers/cover-audio.webp', placeholder: false,
+      image: 'assets/covers/cover-audio.webp',
+      imageSet: 'assets/covers/cover-audio-600.webp 600w, assets/covers/cover-audio.webp 1200w', placeholder: false,
       en: 'AUDIO WORKBENCH / DESKTOP APP',
       desc: '在本地把一段音频整理妥当：格式、标签、响度各归其位。核心处理全部在本机完成，默认不联网，转换前后可对照试听。',
       notes: ['本地优先：核心转换不把文件上传到服务器。', '一条处理链里完成格式、标签与响度，减少来回切工具。', '转换前后可对照试听，结果保留在自己的机器上。'],
@@ -786,7 +811,8 @@
       title: '共鸣工坊',
       group: 'web', sub: '音色合成', form: '网站',
       date: '2026-09-26', hot: 73, year: '2026',
-      image: 'assets/covers/cover-forge.webp', placeholder: false,
+      image: 'assets/covers/cover-forge.webp',
+      imageSet: 'assets/covers/cover-forge-600.webp 600w, assets/covers/cover-forge.webp 1200w', placeholder: false,
       en: 'RADIO FORGE / TIMBRE COMPILER',
       desc: '把一首曲子拆成三十四层，再决定它该是什么声音。调好后可直接导入电台，或导出成 WAV、工程文件与 JS 源码。',
       notes: ['把音色拆成 34 层参数，逐层调整而不是套预设。', '调好的音色可以直接带回共鸣电台继续使用。', '支持导出 WAV、工程文件与 JS 源码，保留二次编辑的余地。'],
@@ -798,7 +824,8 @@
       title: 'IP 探针',
       group: 'app', sub: '网络监测', form: '移动应用',
       date: '2026-10-22', hot: 70, year: '2026',
-      image: 'assets/covers/cover-ip-mask.webp', placeholder: false,
+      image: 'assets/covers/cover-ip-mask.webp',
+      imageSet: 'assets/covers/cover-ip-mask-600.webp 600w, assets/covers/cover-ip-mask.webp 1200w', placeholder: false,
       en: 'IP SCOPE / ANDROID APP',
       desc: '看清自己从哪儿联网，并记下每一次变化。纯网络层出口 IP 监测，v1.1.0 支持 10 / 30 / 60 秒三档自动监测。',
       notes: ['只读取网络层出口 IP，不依赖定位权限。', '10 / 30 / 60 秒三档监测频率，按需要选择。', '把每次变化记下来，方便回看网络出口是否稳定。'],
@@ -811,9 +838,10 @@
     },
     {
       title: 'L-Mini Tools',
-      group: 'web', sub: '工具导航', form: '网站',
+      group: 'web', sub: '工具导航', form: '网站', by: '。',
       date: '2026-08-20', hot: 64, year: '2026',
-      image: 'assets/covers/cover-ltool.webp', placeholder: false,
+      image: 'assets/covers/cover-ltool.webp',
+      imageSet: 'assets/covers/cover-ltool-600.webp 600w, assets/covers/cover-ltool.webp 1200w', placeholder: false,
       en: 'L-MINI TOOLS / WEB TOOLBOX',
       desc: '把常用工具收进一页。深色模式、移动端适配与一键复制开箱即用，页面内容由团队持续维护。',
       notes: ['把高频小工具收进同一页，减少收藏夹里的来回跳转。', '深色模式、移动端适配与一键复制是基础能力。', '页面内容持续维护，新工具按实际使用频率加入。'],
@@ -825,7 +853,8 @@
       title: '音乐制作知识库',
       group: 'content', sub: '知识库', form: '内容',
       date: '2026-11-12', hot: 61, year: '2026',
-      image: 'assets/covers/cover-knowledge.webp', placeholder: false,
+      image: 'assets/covers/cover-knowledge.webp',
+      imageSet: 'assets/covers/cover-knowledge-600.webp 600w, assets/covers/cover-knowledge.webp 1200w', placeholder: false,
       en: 'MUSIC PRODUCTION KNOWLEDGE BASE',
       desc: '一套面向独立音乐人的完整制作手册：从创作全流程、调式和声、编曲配器，到录音混音、发行版权，共 17 个可检索分册。',
       notes: ['按制作流程组织，而不是按术语堆目录。', '17 个分册覆盖创作、编曲、录音、混音、发行与版权。', '分册可检索，方便在具体问题里快速定位。'],
@@ -840,7 +869,8 @@
       title: '频谱分解台',
       group: 'web', sub: '音频分析', form: '网站',
       date: '2026-10-15', hot: 58, year: '2026',
-      image: 'assets/covers/cover-spectrum.webp', placeholder: false,
+      image: 'assets/covers/cover-spectrum.webp',
+      imageSet: 'assets/covers/cover-spectrum-600.webp 600w, assets/covers/cover-spectrum.webp 1200w', placeholder: false,
       en: 'FREQUENCY DECOMPOSITION / WEB TOOL',
       desc: '把声音摊开——频谱、鼓点与节拍，都在本机显形。零依赖、零网络请求，分析结果可导出 JSON 供后续使用。',
       notes: ['频谱、鼓点与节拍在同一页里对照，不来回切工具。', '零依赖、零网络请求，分析在本机完成。', '结果可导出 JSON，方便继续做可视化或二次处理。'],
@@ -852,7 +882,8 @@
       title: '明信片',
       group: 'web', sub: '图片工具', form: '网站',
       date: '2026-07-08', hot: 46, year: '2026',
-      image: 'assets/covers/cover-postcard.webp', placeholder: false,
+      image: 'assets/covers/cover-postcard.webp',
+      imageSet: 'assets/covers/cover-postcard-600.webp 600w, assets/covers/cover-postcard.webp 1200w', placeholder: false,
       en: 'POSTCARD / WEB PAGE',
       desc: '选一张照片，写几句话，寄给自己。5 套纸张主题，Canvas 导出 1200×800 的正反面图片。',
       notes: ['5 套纸张主题，先看纸，再决定照片和字。', '正反面一起导出 1200×800 图片，不需要另开设计软件。', '从选图到导出都在浏览器里完成。'],
@@ -869,7 +900,6 @@
   var gridEl = document.getElementById('workGrid');
   var groupTabs = document.getElementById('groupTabs');
   var subTabs = document.getElementById('subTabs');
-  var worksTitle = document.getElementById('worksTitle');
   var sortButtons = Array.prototype.slice.call(document.querySelectorAll('.sort button'));
   var searchInput = document.getElementById('searchInput');
   var searchBtn = document.getElementById('searchBtn');
@@ -921,7 +951,6 @@
 
   function renderGroupTabs() {
     if (!groupTabs) { return; }
-    if (worksTitle) { worksTitle.textContent = GROUP_TITLES[state.group] || '全部项目'; }
     groupTabs.innerHTML = GROUPS.map(function (g) {
       var count = g.id === 'all' ? PROJECTS.length : PROJECTS.filter(function (p) { return p.group === g.id; }).length;
       return '<button class="tab' + (state.group === g.id ? ' is-active' : '') + '" type="button" data-group="' + g.id +
@@ -1339,6 +1368,7 @@
           searchInput.value = '';
           state.query = '';
           apply();
+          syncClearBtn();
         } else if (event.key === 'Enter') {
           window.clearTimeout(searchTimer);
           state.query = searchInput.value;
@@ -1668,18 +1698,18 @@
 
   var MEMBERS = [
     {
-      num: '01', name: '无他', group: 'FOUNDER', role: '创始人 / 产品总监 / 视觉设计',
+      num: '01', name: '无他', group: 'FOUNDER', role: '创始人 / 产品总监 / 视觉设计', title: '创始人',
       joined: '2025.12', based: '中国', focus: '产品 / 视觉', logo: true,
       avatar: 'assets/members/wuta.webp',
       avatarSet: 'assets/members/wuta-96.webp 96w, assets/members/wuta.webp 640w', w: 640, h: 640,
-      bio: '高中生一名，国家级帆船运动员，無境团队创始人之一，坚持卓越的设计理念。',
+      bio: '高中生一名，国家级帆船运动员，無境团队唯一创始人，坚持卓越的设计理念。',
       detail: '负责团队的产品方向与视觉设计，习惯从一张草图开始，把想法一步步推到可以上线的状态。相信好的设计不需要解释太多。',
       note: 'assets/members/notes/wuta-note.webp',
       noteSet: 'assets/members/notes/wuta-note-720.webp 720w, assets/members/notes/wuta-note.webp 1453w', noteCaption: '海边的船 / 2026'
     },
     {
-      num: '02', name: '风起多意', group: 'FOUNDER', role: '创始人 / 产品策划 / 应用总监',
-      joined: '2025.12', based: '中国', focus: '产品 / 策划',
+      num: '02', name: '风起多意', group: 'FOUNDER', role: '联合创始人 / 产品策划 / 应用总监', title: '联合创始人',
+      joined: '2026.07', based: '中国', focus: '产品 / 策划',
       avatar: 'assets/members/fengqi.webp',
       avatarSet: 'assets/members/fengqi-96.webp 96w, assets/members/fengqi.webp 640w', w: 640, h: 640,
       bio: '臭指挥 AI 的中学生，对数码、网络有兴趣和较浅的研究，「無境」命名创意灵感提供者。',
@@ -1817,7 +1847,7 @@
         '<div><dt>加入</dt><dd>' + escapeHtml(member.joined) + '</dd></div>' +
         '<div><dt>所在地</dt><dd>' + escapeHtml(member.based) + '</dd></div>' +
         '<div><dt>侧重</dt><dd>' + escapeHtml(member.focus) + '</dd></div>' +
-        '<div><dt>身份</dt><dd>' + escapeHtml(member.group === 'FOUNDER' ? '创始人' : (member.group === 'MEDIA' ? '内容宣发' : (member.group === 'MEMBER' ? '成员' : '合作伙伴'))) + '</dd></div>' +
+        '<div><dt>身份</dt><dd>' + escapeHtml(member.title || (member.group === 'FOUNDER' ? '创始人' : (member.group === 'MEDIA' ? '内容宣发' : (member.group === 'MEMBER' ? '成员' : '合作伙伴')))) + '</dd></div>' +
         (member.mail ? '<div><dt>联系</dt><dd><a class="modal__link" href="mailto:' + escapeHtml(member.mail) + '">' + escapeHtml(member.mail) + '</a></dd></div>' : '') +
       '</dl>';
     modal.hidden = false;
@@ -1998,5 +2028,13 @@
   document.addEventListener('error', imgRetry, true);
 
   initDebugPanel();
+
+  // v67：返回上一页（back_forward）时，等页面内容全部渲染完再把滚动位置还原到离开前的那一处
+  if (isBackForward && savedScroll > 0) {
+    var restoreBehavior = rootEl.style.scrollBehavior;
+    rootEl.style.scrollBehavior = 'auto';
+    window.scrollTo(0, savedScroll);
+    rootEl.style.scrollBehavior = restoreBehavior;
+  }
 
 })();
