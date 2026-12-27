@@ -39,7 +39,14 @@
     opt = opt || {};
     if (reduce) { return null; }
     var wrap = ensureToastWrap();
-    while (wrap.children.length >= 3) { dismissToast(wrap.firstElementChild); }
+    // dismissToast 只是加 class 等 340ms 后再移除，这里必须同步摘掉最旧的一条，
+    // 否则 children.length 不会变小，while 会死循环把主线程卡死
+    while (wrap.children.length >= 3) {
+      var oldest = wrap.firstElementChild;
+      if (!oldest) { break; }
+      dismissToast(oldest);
+      if (oldest.parentNode) { oldest.parentNode.removeChild(oldest); }
+    }
     var life = opt.life || 5200;
     var el = doc.createElement('div');
     el.className = 'sv-toast';

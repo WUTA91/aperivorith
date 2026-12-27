@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>SURVIVED n=7 maxToasts=3</title></head><body>
+<button id="b" data-copy="1040398337">群号 1040398337</button>
+<script src="motion.js"></script>
+<script>
+var b=document.getElementById('b');
+var n=0, maxSeen=0;
+function hit(){
+  b.click(); n++;
+  setTimeout(function(){
+    var c=document.querySelectorAll('.sv-toasts .sv-toast').length;
+    if(c>maxSeen) maxSeen=c;
+  }, 80);
+  if(n<7){ setTimeout(hit, 80); } else { setTimeout(function(){ document.title='SURVIVED n='+n+' maxToasts='+maxSeen; }, 900); }
+}
+setTimeout(hit, 100);
+</script>
+
+<div class="sv-toasts" aria-live="polite"><div class="sv-toast" style="--sv-life: 5200ms;"><span class="sv-toast__icon"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.4" y="5.4" width="7.8" height="7.8" rx="2"></rect><path d="M10.6 5.4V4.4a1.5 1.5 0 0 0-1.5-1.5H4.4A1.5 1.5 0 0 0 2.9 4.4v4.7a1.5 1.5 0 0 0 1.5 1.5h1"></path></svg></span><div class="sv-toast__body"><b>群号已复制</b><span>1040398337</span></div><span class="sv-toast__k mono">QQ GROUP</span><i class="sv-toast__bar"></i></div><div class="sv-toast" style="--sv-life: 5200ms;"><span class="sv-toast__icon"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.4" y="5.4" width="7.8" height="7.8" rx="2"></rect><path d="M10.6 5.4V4.4a1.5 1.5 0 0 0-1.5-1.5H4.4A1.5 1.5 0 0 0 2.9 4.4v4.7a1.5 1.5 0 0 0 1.5 1.5h1"></path></svg></span><div class="sv-toast__body"><b>群号已复制</b><span>1040398337</span></div><span class="sv-toast__k mono">QQ GROUP</span><i class="sv-toast__bar"></i></div><div class="sv-toast" style="--sv-life: 5200ms;"><span class="sv-toast__icon"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.4" y="5.4" width="7.8" height="7.8" rx="2"></rect><path d="M10.6 5.4V4.4a1.5 1.5 0 0 0-1.5-1.5H4.4A1.5 1.5 0 0 0 2.9 4.4v4.7a1.5 1.5 0 0 0 1.5 1.5h1"></path></svg></span><div class="sv-toast__body"><b>群号已复制</b><span>1040398337</span></div><span class="sv-toast__k mono">QQ GROUP</span><i class="sv-toast__bar"></i></div></div></body></html>

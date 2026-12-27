@@ -40,6 +40,11 @@
   var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
   var raf = window.requestAnimationFrame || function (fn) { return window.setTimeout(fn, 16); };
 
+  // 联系邮箱与 QQ 群：深链打开详情弹窗（works.html?p=...）时脚本加载阶段就会用到，
+  // 必须放在第一个使用点之前，不能留在后面的运动/联系区块里。
+  var MAIL_TO = 'info@wujingcn.top';
+  var QQ_GROUP = '1040398337';
+
   /* ============================================================
      HERO VIDEO — 分层兜底，任一层失败都不会再停在死海报上
      1) 正常自动播放
@@ -60,6 +65,18 @@
     var heroRetried = false;
     var heroLastError = 'none';
 
+    // 慢网（2G / 3G / 省流）：不自动加载 12.7 MB 的首屏视频，只留海报；
+    // 想看的访客可点「播放首屏影像」手动起播。判定与 loader.js 的 isSlowNet 保持一致。
+    var heroSlowNet = function () {
+      try {
+        var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        if (!conn) { return false; }
+        if (conn.saveData) { return true; }
+        return /(^|\s)(slow-2g|2g|3g)($|\s)/.test(conn.effectiveType || '');
+      } catch (error) { return false; }
+    };
+    var heroForced = false;
+
     var heroSourceUrl = function () {
       if (heroSrcCache) { return heroSrcCache; }
       var source = heroVideo.querySelector('source');
@@ -73,8 +90,10 @@
       if (heroStage) { heroStage.classList.toggle('is-manual', heroManual); }
     };
 
-    var startHeroVideo = function () {
+    var startHeroVideo = function (force) {
       if (heroQuery.matches) { return; }
+      // 慢网不自动起播：亮出播放按钮，让访客自己决定要不要花流量看完整段视频
+      if (!force && !heroForced && heroSlowNet()) { setHeroManual(true); return; }
       heroVideo.preload = 'auto';
       var playback = heroVideo.play();
       if (playback && playback.catch) {
@@ -131,6 +150,8 @@
 
     var heroWatch = window.setInterval(function () {
       if (heroQuery.matches || !heroOnScreen) { return; }
+      // 慢网且访客没点播放：不重试、不拉 blob，静候海报
+      if (!heroForced && heroSlowNet()) { return; }
       if (heroVideo.readyState >= 1) { window.clearInterval(heroWatch); return; }
       var waited = Date.now() - heroStartAt;
       if (!heroRetried && waited > 5000) {
@@ -157,8 +178,9 @@
 
     if (heroPlayBtn) {
       heroPlayBtn.addEventListener('click', function () {
+        heroForced = true;
         setHeroManual(false);
-        startHeroVideo();
+        startHeroVideo(true);
         if (heroVideo.readyState < 1) { heroBlobFallback(); }
       });
     }
@@ -1497,9 +1519,6 @@
     }
     formStatus.hidden = false;
   }
-
-  var MAIL_TO = 'info@wujingcn.top';
-  var QQ_GROUP = '1040398337';
 
   function mailSubject(kind, data) {
     var isReport = kind === 'report';

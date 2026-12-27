@@ -1,1 +1,1 @@
-WUJING deploy check v67 / 2026-12-20 (cache 20261220j)
+WUJING deploy check v67-hotfix / 2026-12-27 (cache 20261227a)
