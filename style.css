@@ -301,8 +301,8 @@ main:focus { outline: none; }
   position: fixed; top: 0; left: 0; right: 0; z-index: 30;
   display: flex; align-items: center; justify-content: space-between; gap: 24px;
   height: 76px;
-  /* 首页顶栏压在满幅视频上，贴边更稳；内页 .topbar 才跟着正文轴 */
-  padding: 0 clamp(28px, 5vw, 82px);
+  /* 与内页 .topbar 共用同一条正文轴，切页时 Logo 与导航不横跳 */
+  padding-inline: max(clamp(28px, 5vw, 82px), calc((100% - var(--wrap)) / 2 + var(--pad)));
   background: transparent;
   border-bottom: 1px solid transparent;
   transition: background 0.35s ease, border-color 0.35s ease;
@@ -323,8 +323,8 @@ main:focus { outline: none; }
 .hero__nav { position: relative; display: flex; align-items: center; gap: clamp(34px, 4.5vw, 60px); }
 .hero__nav-link {
   position: relative; z-index: 1;
-  padding: 6px 0; border: 0; background: transparent;
-  color: rgba(244,241,234,0.82); font-size: 13px; font-weight: 500; line-height: 1;
+  padding: 7px 0; border: 0; background: transparent;
+  color: rgba(244,241,234,0.82); font-size: 13px; font-weight: 500;
   cursor: pointer; text-decoration: none; white-space: nowrap;
   background-image: linear-gradient(currentColor, currentColor);
   background-repeat: no-repeat;

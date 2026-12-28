@@ -1,1 +1,1 @@
-WUJING deploy check v70 / 2026-12-28 (cache 20261228c)
+WUJING deploy check v71 / 2026-12-28 (cache 20261228d)
