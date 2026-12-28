@@ -790,16 +790,16 @@
     {
       title: '音频工作台',
       group: 'app', sub: '音频处理', form: '桌面软件',
-      date: '2026-11-29', hot: 95, year: '2026',
+      date: '2026-12-28', hot: 95, year: '2026',
       image: 'assets/covers/cover-audio.webp',
       imageSet: 'assets/covers/cover-audio-600.webp 600w, assets/covers/cover-audio.webp 1200w', placeholder: false,
       en: 'AUDIO WORKBENCH / DESKTOP APP',
-      desc: '在本地把一段音频整理妥当：格式、标签、响度各归其位。核心处理全部在本机完成，默认不联网，转换前后可对照试听。',
+      desc: '在本地把一段音频整理妥当：格式、标签、响度各归其位。核心处理全部在本机完成，默认不联网，转换前后可对照试听。同一网盘文件夹内另附移动端 1.0 压缩包（AudioWorkbench-Mobile-1.0.zip）。',
       notes: ['本地优先：核心转换不把文件上传到服务器。', '一条处理链里完成格式、标签与响度，减少来回切工具。', '转换前后可对照试听，结果保留在自己的机器上。'],
       link: '',
       download: {
-        href: 'https://pan.baidu.com/s/1BpbVgZhWD8faqGWt5An6Kw',
-        meta: '168.2 MB · v1.0.4 · Windows 安装包'
+        href: 'https://pan.baidu.com/s/1UjRS9IexmET2HN-vKZCzUA',
+        meta: '167.9 MB · v1.1.0 · Windows 安装包 · 另附移动端 1.0'
       },
       search: '音频工作台 audio workbench electron 格式 转换 响度 标签 安装包 下载 百度网盘'
     },
@@ -846,8 +846,8 @@
       title: 'IP 探针',
       group: 'app', sub: '网络监测', form: '移动应用',
       date: '2026-10-22', hot: 70, year: '2026',
-      image: 'assets/covers/cover-ip-mask.webp',
-      imageSet: 'assets/covers/cover-ip-mask-600.webp 600w, assets/covers/cover-ip-mask.webp 1200w', placeholder: false,
+      image: 'assets/covers/cover-ip-mask-v2.webp',
+      imageSet: 'assets/covers/cover-ip-mask-v2-600.webp 600w, assets/covers/cover-ip-mask-v2.webp 1200w', placeholder: false,
       en: 'IP SCOPE / ANDROID APP',
       desc: '看清自己从哪儿联网，并记下每一次变化。纯网络层出口 IP 监测，v1.1.0 支持 10 / 30 / 60 秒三档自动监测。',
       notes: ['只读取网络层出口 IP，不依赖定位权限。', '10 / 30 / 60 秒三档监测频率，按需要选择。', '把每次变化记下来，方便回看网络出口是否稳定。'],
